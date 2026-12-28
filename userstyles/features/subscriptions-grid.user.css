@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 
@@ -71,7 +71,8 @@
             }
 
             /* Channel profile */
-            yt-img-shadow.ytd-channel-renderer {
+            yt-img-shadow.ytd-channel-renderer,
+            yt-avatar-shape.ytd-channel-renderer {
                 max-width: var(--ytd-grid-base);
                 height: var(--ytd-grid-base);
                 /* Centered the channel profile */

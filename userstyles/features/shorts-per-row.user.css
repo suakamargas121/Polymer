@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 @var range shortsPerRow                 "⚙️ Shorts Per Rows" [1, 1, 12, 1]
@@ -23,6 +23,14 @@
       }
       ytd-rich-item-renderer[is-slim-media]:nth-child(-n + {shortsPerRow}) {
           display: block i;
+      }
+  }
+
+  /* 2025-2026 grid-shelf-view-model Shorts shelf */
+  grid-shelf-view-model:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, a[href^="/shorts/"]) {
+      ytm-shorts-lockup-view-model-v2:nth-child(n + {shortsPerRow + 1}),
+      > div > ytm-shorts-lockup-view-model:nth-child(n + {shortsPerRow + 1}) {
+          display: none i;
       }
   }
 }

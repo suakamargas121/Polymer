@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.1
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 ==/UserStyle== */
@@ -63,21 +63,42 @@
 
         #video-title.ytd-rich-grid-media {
             margin: 0 0 4px 0;
-            display: block;
-            margin: 0 0 4px 0;
             font-family: "Roboto", "Arial", sans-serif;
             font-size: 1.4rem;
             line-height: 2rem;
             font-weight: 500;
             overflow: hidden;
-            display: block;
             max-height: 4rem;
             -webkit-line-clamp: 2;
-            display: box;
             display: -webkit-box;
             -webkit-box-orient: vertical;
             text-overflow: ellipsis;
             white-space: normal;
+        }
+
+        /* 2025-2026 yt-lockup-view-model sidebar cards */
+        yt-lockup-view-model .ytLockupViewModelHost.ytLockupViewModelHorizontal.ytLockupViewModelCompact {
+            a.ytLockupViewModelContentImage {
+                width: 168px i;
+                min-width: 168px;
+                height: 94px;
+                margin-right: 8px;
+                flex: none;
+            }
+            a.ytLockupMetadataViewModelTitle,
+            .ytLockupMetadataViewModelTitle {
+                font-family: "Roboto", "Arial", sans-serif;
+                font-size: 1.4rem;
+                line-height: 2rem;
+                font-weight: 500;
+                margin: 0 0 4px 0;
+            }
+            .ytContentMetadataViewModelMetadataRow {
+                font-family: "Roboto", "Arial", sans-serif;
+                font-size: 1.2rem;
+                line-height: 1.8rem;
+                font-weight: 400;
+            }
         }
     }
 }

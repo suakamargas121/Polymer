@@ -1,0 +1,50 @@
+/* AdashimaaTube — critical.css
+ * Runs at document_start to establish 2021 dark palette (#181818 / #202020)
+ * and disable ambient cinematics with zero FOUC.
+ */
+
+:root {
+  --at-video-per-row: 4;
+  --at-shorts-per-row: 7;
+}
+
+/* 2021 Dark-mode base surfaces (#181818) */
+html[data-at-enabled="true"][dark],
+html[data-at-enabled="true"][dark] body,
+html[data-at-enabled="true"][dark] ytd-app,
+html[data-at-enabled="true"][dark] ytd-app[darker-dark-theme],
+html[data-at-enabled="true"][dark] ytd-page-manager,
+html[data-at-enabled="true"][dark] ytd-watch-flexy,
+html[data-at-enabled="true"][dark] ytd-search,
+html[data-at-enabled="true"][dark] ytd-browse[page-subtype="home"],
+html[data-at-enabled="true"][dark] ytd-browse[page-subtype="subscriptions"],
+html[data-at-enabled="true"][dark] ytd-browse[page-subtype="channels"],
+html[data-at-enabled="true"][dark] ytd-browse[page-subtype="hashtag-landing-page"],
+html[data-at-enabled="true"][dark] ytd-browse[page-subtype="playlist"] {
+  background: #181818 !important;
+  background-color: #181818 !important;
+}
+
+/* 2021 Dark-mode chrome surfaces (#202020) */
+html[data-at-enabled="true"][dark] ytd-masthead,
+html[data-at-enabled="true"][dark] ytd-masthead #container.ytd-masthead,
+html[data-at-enabled="true"][dark] #guide-content.ytd-app,
+html[data-at-enabled="true"][dark] tp-yt-app-drawer #contentContainer,
+html[data-at-enabled="true"][dark] ytd-mini-guide-renderer,
+html[data-at-enabled="true"][dark] ytd-mini-guide-renderer #items.ytd-mini-guide-renderer,
+html[data-at-enabled="true"][dark] [page-subtype="home"] #chips-wrapper.ytd-feed-filter-chip-bar-renderer,
+html[data-at-enabled="true"][dark] [page-subtype="home"] chip-bar-view-model .ytChipBarViewModelChipBarScrollContainer {
+  background: #202020 !important;
+  background-color: #202020 !important;
+}
+
+/* Subtle masthead bottom divider */
+html[data-at-enabled="true"][dark] ytd-masthead #container.ytd-masthead {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Disable Ambient Mode cinematics glow */
+html[data-at-enabled="true"] #cinematics.ytd-watch-flexy,
+html[data-at-enabled="true"] #cinematics-container.ytd-watch-flexy {
+  display: none !important;
+}

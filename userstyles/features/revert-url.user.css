@@ -5,14 +5,14 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 ==/UserStyle== */
 @-moz-document domain("youtube.com") {
     /* Variables */
     i=!important;
-    t=!transparent;
+    t=transparent;
 
     /* Revert the URL under the description */
     .yt-core-attributed-string--highlight-text-decorator {
@@ -22,8 +22,11 @@
             font-size: 0;
             color: var(--yt-spec-call-to-action);
             &::before {
-                content: s('%s%s', "https://www.youtube.com", attr(href));
+                content: attr(href);
                 font-size: 1.4rem;
+            }
+            &[href^="/"]::before {
+                content: s('%s %s', "https://www.youtube.com", attr(href));
             }
         }
 

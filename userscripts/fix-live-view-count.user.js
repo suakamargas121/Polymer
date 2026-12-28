@@ -3,14 +3,15 @@
 // @namespace      https://github.com/sapondanaisriwan/AdashimaaTube
 // @match          https://www.youtube.com/watch?v=*
 // @grant          none
-// @version        1.0.0
+// @version        1.1.0
 // @author         sapondanaisriwan
-// @description    Auto update live stream view count
+// @description    Auto update live stream view count (legacy ytd-video-view-count-renderer)
 // @license        MIT
 // @icon           https://i.imgur.com/I9uDrsq.png
-// @homepageURL   https://github.com/sapondanaisriwan/AdashimaaTube
-// @updateURL     https://github.com/sapondanaisriwan/AdashimaaTube/raw/main/Fix-Live-Stream-View-Count.user.js
-// @supportURL    https://github.com/sapondanaisriwan/AdashimaaTube/issues
+// @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
+// @downloadURL    https://github.com/sapondanaisriwan/AdashimaaTube/raw/master/userscripts/fix-live-view-count.user.js
+// @updateURL      https://github.com/sapondanaisriwan/AdashimaaTube/raw/master/userscripts/fix-live-view-count.user.js
+// @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
 // ==/UserScript==
 
 /*
@@ -43,7 +44,24 @@ const config = { childList: true, subtree: true };
 const select = (selector) => document.querySelector(selector);
 const cLog = (msg) => console.log(`%c${msg}`, cLogStyles);
 
-const waitForElement = (selector) => {
+// Legacy helper: current (2026) YouTube watch pages hide/omit ytd-video-view-count-renderer
+// inside ytd-watch-metadata, so updates are safely guarded when either element is missing.
+let waitObserver = null;
+let infoObserver = null;
+let runId = 0;
+
+const disconnectObservers = () => {
+  if (waitObserver) {
+    waitObserver.disconnect();
+    waitObserver = null;
+  }
+  if (infoObserver) {
+    infoObserver.disconnect();
+    infoObserver = null;
+  }
+};
+
+const waitForElement = (selector, currentRun) => {
   return new Promise((resolve) => {
     const element = select(selector);
     if (element) {
@@ -51,29 +69,56 @@ const waitForElement = (selector) => {
       return;
     }
 
-    const observer = new MutationObserver(() => {
-      const element = select(selector);
-      if (element) {
-        resolve(element);
-        observer.disconnect();
+    const target = document.body || document.documentElement;
+    if (!target) {
+      resolve(null);
+      return;
+    }
+
+    waitObserver = new MutationObserver(() => {
+      if (currentRun !== runId) {
+        if (waitObserver) {
+          waitObserver.disconnect();
+          waitObserver = null;
+        }
+        resolve(null);
+        return;
+      }
+      const found = select(selector);
+      if (found) {
+        waitObserver.disconnect();
+        waitObserver = null;
+        resolve(found);
       }
     });
 
-    observer.observe(document.body, config);
+    waitObserver.observe(target, config);
   });
 };
 
 const updateViewCount = () => {
   const newViewCount = select(selectors.newViewCount);
   const oldViewCount = select(selectors.oldViewCount);
+  if (!newViewCount || !oldViewCount) return;
+  if (oldViewCount.textContent === newViewCount.textContent) return;
   oldViewCount.textContent = newViewCount.textContent;
   cLog(messages.updatedViewCount);
 };
 
 const run = async () => {
-  const infoContainer = await waitForElement(selectors.infoContainer);
-  const observer = new MutationObserver(updateViewCount);
-  observer.observe(infoContainer, config);
+  const currentRun = ++runId;
+  disconnectObservers();
+  if (location.pathname !== "/watch") return;
+
+  const infoContainer = await waitForElement(selectors.infoContainer, currentRun);
+  if (!infoContainer || currentRun !== runId) return;
+
+  updateViewCount();
+  infoObserver = new MutationObserver(updateViewCount);
+  infoObserver.observe(infoContainer, config);
 };
 
 document.addEventListener(selectors.ytFinish, run);
+if (location.pathname === "/watch") {
+  run();
+}

@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 
@@ -24,7 +24,7 @@
 @-moz-document domain("youtube.com") {
     /* Variables */
     i=!important;
-    t=!transparent;
+    t=transparent;
 
     if (displayDislikeText !="None") {
         languages= {
@@ -44,9 +44,10 @@
             }
         }
 
-        #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button {
+        #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button,
+        dislike-button-view-model button.ytSpecButtonShapeNextHost {
 
-            &:not(:has(div.cbox.yt-spec-button-shape-next--button-text-content > span)) {
+            &:not(:has(div.cbox.yt-spec-button-shape-next--button-text-content > span, div[class*="ButtonTextContent"] > span, .ryd-tooltip-bar-container, #text:not(:empty))) {
                 & {
                     margin: 0 24px;
                 }

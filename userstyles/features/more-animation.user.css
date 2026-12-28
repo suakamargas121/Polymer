@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 
@@ -58,7 +58,11 @@
         ytd-compact-video-renderer,
         ytd-grid-video-renderer,
         ytd-rich-item-renderer,
+        yt-lockup-view-model,
+        ytm-shorts-lockup-view-model,
+        ytm-shorts-lockup-view-model-v2,
         ytd-comment-renderer,
+        ytd-comment-view-model,
         ytd-compact-playlist-renderer,
         ytd-grid-renderer,
         ytd-video-renderer,
@@ -74,13 +78,15 @@
         }
 
         ytd-video-primary-info-renderer[flex-menu-enabled] #menu-container.ytd-video-primary-info-renderer,
-        ytd-watch-metadata[flex-menu-enabled] #actions.ytd-watch-metadata ytd-menu-renderer.ytd-watch-metadata {
+        ytd-watch-metadata[flex-menu-enabled] #actions.ytd-watch-metadata ytd-menu-renderer.ytd-watch-metadata,
+        ytd-watch-metadata #actions.ytd-watch-metadata ytd-menu-renderer.ytd-watch-metadata {
             animation: slideInLeft .7s;
         }
 
         .ytd-watch-flexy h1.title.ytd-video-primary-info-renderer,
         .style-scope.ytd-watch-flexy #container #info-text,
-        ytd-watch-metadata > div#above-the-fold > #title {
+        ytd-watch-metadata > div#above-the-fold > #title,
+        yt-page-header-view-model .ytPageHeaderViewModelHeadline {
             animation: slideInRight .7s;
         }
     }

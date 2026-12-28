@@ -1,0 +1,355 @@
+/* Kill YouTube Sans globally -> classic 2021 Roboto across every heading, detail card, and comment header */
+@font-face {
+  font-family: "YouTube Sans";
+  src: local("Roboto"), local("Arial");
+  font-weight: 100 900;
+}
+
+@font-face {
+  font-family: "YouTube Sans Dark";
+  src: local("Roboto"), local("Arial");
+  font-weight: 100 900;
+}
+
+html[data-at-enabled="true"] body,
+html[data-at-enabled="true"] ytd-app,
+html[data-at-enabled="true"] h1,
+html[data-at-enabled="true"] h2,
+html[data-at-enabled="true"] h3,
+html[data-at-enabled="true"] h4,
+html[data-at-enabled="true"] ytd-comments-header-renderer,
+html[data-at-enabled="true"] ytd-comments-header-renderer *,
+html[data-at-enabled="true"] ytd-structured-description-content-renderer,
+html[data-at-enabled="true"] ytd-structured-description-content-renderer *,
+html[data-at-enabled="true"] #description-inline-expander,
+html[data-at-enabled="true"] #description-inline-expander *,
+html[data-at-enabled="true"] yt-formatted-string,
+html[data-at-enabled="true"] yt-dynamic-text-view-model,
+html[data-at-enabled="true"] yt-attributed-string,
+html[data-at-enabled="true"] span.yt-core-attributed-string,
+html[data-at-enabled="true"] tp-yt-paper-button,
+html[data-at-enabled="true"] button,
+html[data-at-enabled="true"] a {
+  font-family: "Roboto", "Arial", sans-serif !important;
+}
+
+/* Push Shorts shelves below main video grid so 4-column rows don't leave orphan holes */
+html[data-at-enabled="true"] [page-subtype="home"] #contents.ytd-rich-grid-renderer > ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html[data-at-enabled="true"] [page-subtype="home"] #contents.ytd-rich-grid-renderer > ytd-rich-section-renderer:has(grid-shelf-view-model:has(a[href^="/shorts/"])) {
+  order: 99 !important;
+}
+
+/* Classic 2021 Playlist / Queue panel (sharp 0px corners, flat 1px border) */
+html[data-at-enabled="true"] ytd-playlist-panel-renderer,
+html[data-at-enabled="true"] ytd-playlist-panel-renderer #container.ytd-playlist-panel-renderer,
+html[data-at-enabled="true"] ytd-playlist-panel-renderer .header.ytd-playlist-panel-renderer,
+html[data-at-enabled="true"] ytd-playlist-panel-renderer #items.ytd-playlist-panel-renderer,
+html[data-at-enabled="true"] ytd-playlist-panel-renderer ytd-playlist-panel-video-renderer,
+html[data-at-enabled="true"] ytd-playlist-panel-renderer[modern-panels] #container.ytd-playlist-panel-renderer,
+html[data-at-enabled="true"] ytd-engagement-panel-section-list-renderer,
+html[data-at-enabled="true"] ytd-engagement-panel-section-list-renderer #header.ytd-engagement-panel-section-list-renderer {
+  border-radius: 0 !important;
+}
+
+/* Classic 2021 pill chips (16px on the chip button only — prevents double-outline ghost with outer wrapper) */
+html[data-at-enabled="true"] yt-chip-cloud-chip-renderer,
+html[data-at-enabled="true"] chip-view-model {
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+html[data-at-enabled="true"] yt-chip-cloud-chip-renderer #chip-container,
+html[data-at-enabled="true"] chip-view-model button,
+html[data-at-enabled="true"] chip-view-model .ytChipShapeChip,
+html[data-at-enabled="true"] yt-chip-cloud-chip-renderer yt-touch-feedback-shape,
+html[data-at-enabled="true"] chip-view-model yt-touch-feedback-shape,
+html[data-at-enabled="true"] chip-view-model .ytSpecTouchFeedbackShapeStroke,
+html[data-at-enabled="true"] chip-view-model .ytSpecTouchFeedbackShapeFill {
+  border-radius: 16px !important;
+}
+
+/* Classic 2021 YouTube Miniplayer (sharp 0px corners everywhere including inner video & player container) */
+html[data-at-enabled="true"] ytd-miniplayer,
+html[data-at-enabled="true"] ytd-miniplayer *,
+html[data-at-enabled="true"] ytd-miniplayer #card.ytd-miniplayer,
+html[data-at-enabled="true"] ytd-miniplayer #player-container.ytd-miniplayer,
+html[data-at-enabled="true"] ytd-miniplayer #video-container.ytd-miniplayer,
+html[data-at-enabled="true"] ytd-miniplayer #video-container.ytd-miniplayer .video.ytd-miniplayer,
+html[data-at-enabled="true"] .ytp-player-minimized,
+html[data-at-enabled="true"] .ytp-player-minimized *,
+html[data-at-enabled="true"] .ytp-player-minimized .html5-main-video,
+html[data-at-enabled="true"] .ytp-player-minimized .ytp-miniplayer-scrim,
+html[data-at-enabled="true"] .ytp-player-minimized.html5-video-player,
+html[data-at-enabled="true"] ytd-miniplayer .ytp-miniplayer-ui,
+html[data-at-enabled="true"] ytd-miniplayer .miniplayer-controls-overlay,
+html[data-at-enabled="true"] ytd-watch-flexy[rounded-player-large] #ytd-player.ytd-watch-flexy,
+html[data-at-enabled="true"] #ytd-player.ytd-watch-flexy,
+html[data-at-enabled="true"] #player-container.ytd-watch-flexy,
+html[data-at-enabled="true"] .html5-video-player video {
+  border-radius: 0 !important;
+}
+
+html[data-at-enabled="true"] ytd-miniplayer {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3) !important;
+}
+
+html[data-at-enabled="true"] ytd-miniplayer #card.ytd-miniplayer {
+  background-color: #fff !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  box-shadow: none !important;
+}
+
+html[data-at-enabled="true"][dark] ytd-miniplayer #card.ytd-miniplayer,
+html[data-at-enabled="true"][dark] ytd-miniplayer .info-bar.ytd-miniplayer {
+  background-color: #202020 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-at-enabled="true"] ytd-miniplayer .ytp-progress-bar-container,
+html[data-at-enabled="true"] ytd-miniplayer .ytp-progress-list,
+html[data-at-enabled="true"] ytd-miniplayer .ytp-play-progress {
+  border-radius: 0 !important;
+}
+
+html[data-at-enabled="true"] ytd-miniplayer .ytp-play-progress,
+html[data-at-enabled="true"] ytd-miniplayer .ytp-scrubber-button {
+  background: #f00 !important;
+  background-image: none !important;
+}
+
+/* Sharp 2021 corners on expanded description music/video cards */
+html[data-at-enabled="true"] ytd-video-attributes-section-view-model,
+html[data-at-enabled="true"] yt-video-attribute-view-model,
+html[data-at-enabled="true"] yt-video-attribute-view-model img,
+html[data-at-enabled="true"] .ytVideoAttributeViewModelHeroSection,
+html[data-at-enabled="true"] .ytVideoAttributeViewModelHeroSectionImage {
+  border-radius: 0 !important;
+}
+
+/* AdashimaaTube Extension — Dynamic popup toggle overrides + v1.2 visual & performance fixes */
+
+html[data-at-enabled="true"][data-at-hide-playables="true"] ytd-rich-section-renderer[data-at-playables="true"] {
+  display: none !important;
+}
+
+html[data-at-enabled="true"][data-at-hide-shorts="true"] [data-at-shorts="true"] {
+  display: none !important;
+}
+
+/* Classic 2021 Shorts UI fixes */
+html[data-at-enabled="true"] yt-reel-metapanel-view-model button.ytSpecButtonShapeNextFilled,
+html[data-at-enabled="true"] ytd-reel-video-renderer ytd-subscribe-button-renderer button.ytSpecButtonShapeNextFilled,
+html[data-at-enabled="true"] ytd-reel-video-renderer-cow #subscribe-button button.ytSpecButtonShapeNextFilled,
+html[data-at-enabled="true"] ytd-shorts yt-subscribe-button-view-model button.ytSpecButtonShapeNextFilled,
+html[data-at-enabled="true"] reel-player-overlay-renderer ytd-subscribe-button-renderer button {
+  background: #c00 !important;
+  background-color: #c00 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border-radius: 2px !important;
+}
+
+html[data-at-enabled="true"] ytd-shorts #shorts-player,
+html[data-at-enabled="true"] ytd-shorts #shorts-container,
+html[data-at-enabled="true"] ytd-shorts #player-container,
+html[data-at-enabled="true"] ytd-shorts #player-container-id,
+html[data-at-enabled="true"] ytd-shorts #ytd-player,
+html[data-at-enabled="true"] ytd-shorts .player-wrapper,
+html[data-at-enabled="true"] ytd-shorts .player-container,
+html[data-at-enabled="true"] ytd-shorts .reel-video-in-sequence,
+html[data-at-enabled="true"] ytd-shorts .reel-video-in-sequence-new,
+html[data-at-enabled="true"] ytd-shorts .reel-video-in-sequence *,
+html[data-at-enabled="true"] ytd-shorts ytd-reel-video-renderer,
+html[data-at-enabled="true"] ytd-shorts ytd-reel-video-renderer *,
+html[data-at-enabled="true"] ytd-shorts #anchored-panel,
+html[data-at-enabled="true"] ytd-shorts #anchored-panel *,
+html[data-at-enabled="true"] ytd-shorts #engagement-panel-comments-section,
+html[data-at-enabled="true"] ytd-engagement-panel-section-list-renderer,
+html[data-at-enabled="true"] ytd-engagement-panel-section-list-renderer[modern-panels],
+html[data-at-enabled="true"] ytd-engagement-panel-section-list-renderer #header,
+html[data-at-enabled="true"] ytd-engagement-panel-section-list-renderer #content,
+html[data-at-enabled="true"] ytd-engagement-panel-section-list-renderer #container,
+html[data-at-enabled="true"] ytd-engagement-panel-title-header-renderer,
+html[data-at-enabled="true"] ytd-shorts ytd-engagement-panel-section-list-renderer *,
+html[data-at-enabled="true"] ytd-shorts video {
+  border-radius: 0 !important;
+}
+
+/* Preserve circular avatars on Shorts */
+html[data-at-enabled="true"] ytd-shorts yt-decorated-avatar-view-model,
+html[data-at-enabled="true"] ytd-shorts yt-decorated-avatar-view-model img,
+html[data-at-enabled="true"] ytd-shorts yt-avatar-shape,
+html[data-at-enabled="true"] ytd-shorts yt-avatar-shape img,
+html[data-at-enabled="true"] ytd-shorts #author-thumbnail img,
+html[data-at-enabled="true"] ytd-shorts ytd-comment-view-model img {
+  border-radius: 50% !important;
+}
+
+/* Preserve 2px corner radius on Shorts SUBSCRIBE button */
+html[data-at-enabled="true"] ytd-shorts ytd-subscribe-button-renderer button,
+html[data-at-enabled="true"] yt-reel-metapanel-view-model button.ytSpecButtonShapeNextFilled {
+  border-radius: 2px !important;
+}
+
+/* Hide 2025-2026 AI sparkle button on Shorts video overlay */
+html[data-at-enabled="true"] ytd-shorts button:has(svg path[d^="M12 2c.39 0 .71.303"]),
+html[data-at-enabled="true"] ytd-shorts yt-button-view-model:has(svg path[d^="M12 2c.39 0 .71.303"]) {
+  display: none !important;
+}
+
+html[data-at-enabled="true"] reel-action-bar-view-model button svg path,
+html[data-at-enabled="true"] #actions.ytd-reel-player-overlay-renderer button svg path {
+  fill: #f1f1f1 !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"] reel-action-bar-view-model like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon::before,
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"] reel-action-bar-view-model dislike-button-view-model button[aria-pressed="true"] svg path {
+  background-color: #3ea6ff !important;
+  fill: #3ea6ff !important;
+  stroke: #3ea6ff !important;
+}
+
+/* Keep Shorts action bar Like icon visible and aligned */
+html[data-at-enabled="true"][data-at-old-icons="true"] reel-action-bar-view-model like-button-view-model button .ytSpecButtonShapeNextIcon {
+  margin: 0 !important;
+}
+
+html[data-at-enabled="true"][data-at-old-icons="true"] reel-action-bar-view-model like-button-view-model button:not([aria-pressed="true"]) .ytSpecButtonShapeNextIcon::before {
+  background-color: #f1f1f1 !important;
+}
+
+/* Keep mini-guide active Shorts icon clearly visible */
+html[data-at-enabled="true"] ytd-mini-guide-entry-renderer[aria-selected="true"] yt-icon,
+html[data-at-enabled="true"] ytd-mini-guide-entry-renderer[is-active] yt-icon,
+html[data-at-enabled="true"] ytd-mini-guide-entry-renderer a[href^="/shorts"] yt-icon {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+}
+
+/* Explicit active Dislike color rules (guarantees instant visual feedback on Watch & Comments) */
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"] dislike-button-view-model button[aria-pressed="true"] svg path,
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"] #segmented-dislike-button button[aria-pressed="true"] svg path,
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"] ytd-comment-engagement-bar #dislike-button button[aria-pressed="true"] svg path {
+  fill: #065fd4 !important;
+  stroke: #065fd4 !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"][dark] dislike-button-view-model button[aria-pressed="true"] svg path,
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"][dark] #segmented-dislike-button button[aria-pressed="true"] svg path,
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"][dark] ytd-comment-engagement-bar #dislike-button button[aria-pressed="true"] svg path {
+  fill: #3ea6ff !important;
+  stroke: #3ea6ff !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"] dislike-button-view-model button[aria-pressed="true"] span,
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"] dislike-button-view-model button[aria-pressed="true"] div {
+  color: #065fd4 !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"][dark] dislike-button-view-model button[aria-pressed="true"] span,
+html[data-at-enabled="true"][data-at-like-dislike="navy-blue"][dark] dislike-button-view-model button[aria-pressed="true"] div {
+  color: #3ea6ff !important;
+}
+
+/* Ensure all JS-swapped #actions icons (including 3-dots More) stay classic #909090 when unpressed */
+html[data-at-enabled="true"][data-at-old-icons="true"] #actions button:not([aria-pressed="true"]) path[data-at-orig-d],
+html[data-at-enabled="true"][data-at-old-icons="true"] #actions ytd-menu-renderer button svg path {
+  fill: #909090 !important;
+  stroke: none !important;
+}
+
+/* Classic 2021 Channel page JOIN / GABUNG button (outlined blue, centered, no awkward left gap) */
+html[data-at-enabled="true"] yt-page-header-view-model yt-flexible-actions-view-model button.ytSpecButtonShapeNextTonal,
+html[data-at-enabled="true"] yt-page-header-view-model .ytFlexibleActionsViewModelAction button.ytSpecButtonShapeNextTonal {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid #065fd4 !important;
+  color: #065fd4 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  padding: 0 16px !important;
+  justify-content: center !important;
+}
+
+html[data-at-enabled="true"][dark] yt-page-header-view-model yt-flexible-actions-view-model button.ytSpecButtonShapeNextTonal,
+html[data-at-enabled="true"][dark] yt-page-header-view-model .ytFlexibleActionsViewModelAction button.ytSpecButtonShapeNextTonal {
+  border-color: #3ea6ff !important;
+  color: #3ea6ff !important;
+}
+
+html[data-at-enabled="true"] yt-page-header-view-model yt-flexible-actions-view-model button.ytSpecButtonShapeNextTonal .ytSpecButtonShapeNextIcon,
+html[data-at-enabled="true"] yt-page-header-view-model .ytFlexibleActionsViewModelAction button.ytSpecButtonShapeNextTonal .ytSpecButtonShapeNextIcon {
+  color: inherit !important;
+  fill: currentColor !important;
+}
+
+/* Lightweight rendering: cut idle box-shadow/filter animations & keep hover previews snappy */
+html[data-at-enabled="true"] ytd-rich-item-renderer,
+html[data-at-enabled="true"] ytd-compact-video-renderer,
+html[data-at-enabled="true"] yt-lockup-view-model,
+html[data-at-enabled="true"] #actions button {
+  transition: none !important;
+}
+
+/* Override default navy-blue when user picks Classic (Green/Red) */
+html[data-at-enabled="true"][data-at-like-dislike="classic"] like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon::before,
+html[data-at-enabled="true"][data-at-like-dislike="classic"] like-button-view-model button[aria-pressed="true"] .yt-spec-button-shape-next__icon::before {
+  background-color: #00ff00 !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="classic"] #actions like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextButtonTextContent,
+html[data-at-enabled="true"][data-at-like-dislike="classic"] #actions like-button-view-model button[aria-pressed="true"] yt-animated-rolling-number,
+html[data-at-enabled="true"][data-at-like-dislike="classic"] #actions like-button-view-model button[aria-pressed="true"] span,
+html[data-at-enabled="true"][data-at-like-dislike="classic"] #actions like-button-view-model button[aria-pressed="true"] div,
+html[data-at-enabled="true"][data-at-like-dislike="classic"] ytd-comment-engagement-bar:has(#like-button button[aria-pressed="true"]) #vote-count-middle {
+  color: #00ff00 !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="classic"] ytd-comment-engagement-bar #like-button button[aria-pressed="true"] path {
+  fill: #00ff00 !important;
+  stroke: #00ff00 !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="classic"] dislike-button-view-model button[aria-pressed="true"] path,
+html[data-at-enabled="true"][data-at-like-dislike="classic"] ytd-comment-engagement-bar #dislike-button button[aria-pressed="true"] path {
+  fill: #ff0000 !important;
+  stroke: #ff0000 !important;
+}
+
+/* Override default navy-blue when user picks None (Minimal White/Black) */
+html[data-at-enabled="true"][data-at-like-dislike="none"] like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon::before,
+html[data-at-enabled="true"][data-at-like-dislike="none"] like-button-view-model button[aria-pressed="true"] .yt-spec-button-shape-next__icon::before {
+  background-color: #030303 !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="none"][dark] like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon::before,
+html[data-at-enabled="true"][data-at-like-dislike="none"][dark] like-button-view-model button[aria-pressed="true"] .yt-spec-button-shape-next__icon::before {
+  background-color: #fff !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="none"] #actions like-button-view-model button[aria-pressed="true"] span,
+html[data-at-enabled="true"][data-at-like-dislike="none"] #actions like-button-view-model button[aria-pressed="true"] yt-animated-rolling-number,
+html[data-at-enabled="true"][data-at-like-dislike="none"] ytd-comment-engagement-bar:has(#like-button button[aria-pressed="true"]) #vote-count-middle {
+  color: #030303 !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="none"][dark] #actions like-button-view-model button[aria-pressed="true"] span,
+html[data-at-enabled="true"][data-at-like-dislike="none"][dark] #actions like-button-view-model button[aria-pressed="true"] yt-animated-rolling-number,
+html[data-at-enabled="true"][data-at-like-dislike="none"][dark] ytd-comment-engagement-bar:has(#like-button button[aria-pressed="true"]) #vote-count-middle {
+  color: #fff !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="none"] ytd-comment-engagement-bar #like-button button[aria-pressed="true"] path,
+html[data-at-enabled="true"][data-at-like-dislike="none"] ytd-comment-engagement-bar #dislike-button button[aria-pressed="true"] path,
+html[data-at-enabled="true"][data-at-like-dislike="none"] dislike-button-view-model button[aria-pressed="true"] path {
+  fill: #030303 !important;
+  stroke: #030303 !important;
+}
+
+html[data-at-enabled="true"][data-at-like-dislike="none"][dark] ytd-comment-engagement-bar #like-button button[aria-pressed="true"] path,
+html[data-at-enabled="true"][data-at-like-dislike="none"][dark] ytd-comment-engagement-bar #dislike-button button[aria-pressed="true"] path,
+html[data-at-enabled="true"][data-at-like-dislike="none"][dark] dislike-button-view-model button[aria-pressed="true"] path {
+  fill: #fff !important;
+  stroke: #fff !important;
+}

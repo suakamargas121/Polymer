@@ -1,11 +1,11 @@
 /* ==UserStyle==
-@name           Full Title For Videos
+@name           Anti-Shorts
 @author         sapondanaisriwan <sapondanaisriwan@gmail.com> (https://github.com/sapondanaisriwan)
 @description    If you want to submit a bug or request a feature please report via github issue. Since I receive so many emails, I can't reply to them all.
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 
@@ -14,7 +14,7 @@
 @-moz-document domain("youtube.com") {
     /* Variables */
     i=!important;
-    t=!transparent;
+    t=transparent;
 
 
     defaultMargin() {
@@ -42,10 +42,18 @@
         #contents > ytd-compact-video-renderer,
         #items > ytd-reel-item-renderer,
         #related > ytd-watch-next-secondary-results-renderer > #items > ytd-compact-video-renderer,
-        #items > ytd-grid-video-renderer {
-            &:has(#dismissible > ytd-thumbnail > a#thumbnail[href^="/shorts/"]) {
-                display: none;
+        #items > ytd-grid-video-renderer,
+        yt-lockup-view-model {
+            &:has(a[href^="/shorts/"]) {
+                display: none i;
             }
+        }
+
+        /* 2025-2026 Shorts lockups & grid-shelf-view-model */
+        ytm-shorts-lockup-view-model,
+        ytm-shorts-lockup-view-model-v2,
+        grid-shelf-view-model:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, a[href^="/shorts/"]) {
+            display: none i;
         }
 
         /* https://www.youtube.com/@MrBeast2/shorts */
@@ -58,20 +66,22 @@
             display: none;
         }
 
-        ytd-rich-section-renderer:has(#content > ytd-rich-shelf-renderer[is-shorts]) {
+        ytd-rich-section-renderer:has(#content > ytd-rich-shelf-renderer[is-shorts]),
+        ytd-rich-section-renderer:has(grid-shelf-view-model:has(a[href^="/shorts/"])) {
             display: none;
         }
 
-        #endpoint.yt-simple-endpoint.ytd-guide-entry-renderer,
-        ytd-mini-guide-entry-renderer[guide-refresh] a.ytd-mini-guide-entry-renderer {
-            &[title="Shorts"] {
-                display: none;
-            }
+        ytd-mini-guide-entry-renderer:has(a[href="/shorts/"]),
+        ytd-guide-entry-renderer:has(a[href="/shorts/"]),
+        #endpoint.yt-simple-endpoint.ytd-guide-entry-renderer[title="Shorts"],
+        ytd-mini-guide-entry-renderer a.ytd-mini-guide-entry-renderer[title="Shorts"],
+        ytd-mini-guide-entry-renderer a.ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
+            display: none;
         }
 
         /* https://www.youtube.com/hashtag/shorts */
         [page-subtype="hashtag-landing-page"] {
-            > #primary > ytd-rich-grid-renderer #contents > ytd-rich-grid-row > #contents > ytd-rich-item-renderer:has(#content > ytd-rich-grid-media > #dismissible > ytd-thumbnail > a#thumbnail[href^="/shorts/"]) {
+            ytd-rich-item-renderer:has(a[href^="/shorts/"]) {
                 display: none;
             }
 

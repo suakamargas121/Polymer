@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 ==/UserStyle== */
@@ -19,7 +19,8 @@
   }
 
   ytd-compact-radio-renderer,
-  ytd-rich-item-renderer {
+  ytd-rich-item-renderer,
+  yt-lockup-view-model {
       &:has([href*="start_radio=1"]) {
           display: none;
       }

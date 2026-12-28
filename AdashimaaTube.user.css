@@ -1,12 +1,8 @@
 /* ==UserStyle==
-@name           `AdashimaaTube
-@author         sapondanaisriwan <sapondanaisriwan@gmail.com> (https://github.com/sapondanaisriwan)
-@description    If you want to submit a bug or request a feature please report via github issue. Since I receive so many emails, I can't reply to them all.
-@namespace      https://userstyles.world/user/sapondanaisriwan
-@homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
-@supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@updateURL      https://userstyles.world/api/style/6944.user.css
-@version        2.4.6
+@name           Polymer
+@description    Restores classic 2021 YouTube layout, icons, fonts, and flat player controls.
+@namespace      polymer-yt
+@version        3.4.7
 @license        MIT
 @preprocessor   stylus
 
@@ -18,12 +14,12 @@
 @var checkbox oldBackground            "  🖼️ Old Background" 1
 @var checkbox oldPlaylists             "  ▶️ Old Playlist" 1
 @var checkbox playlistOverlay          "  ▶️ Old Playlist Overlay" 1
-@var checkbox oldIcons                 "  🧓 Old Icons" 0
+@var checkbox oldIcons                 "  🧓 Old Icons" 1
 @var checkbox oldSearchBox             "  🔎 Old Search box" 0
 
 @var select customMoreVideos           "⚒️ Video Appearance" ["Enabled", "Disabled"]
-@var range videoPerRow                 "  ⚙️ Videos Per Rows" [6, 1, 15, 1]
-@var range shortsPerRow                "  🩳 Shorts Per Row" [12, 1, 12, 1]
+@var range videoPerRow                 "  ⚙️ Videos Per Rows" [4, 1, 15, 1]
+@var range shortsPerRow                "  🩳 Shorts Per Row" [7, 1, 12, 1]
 @var checkbox hideProfile              "  🫣 Hide Channel Profile" 1
 
 @var select channelPage                "  📺 Channel Page" ["Enabled", "Auto","Disabled"]
@@ -49,7 +45,7 @@
 @var checkbox scroll_Bar               "  🌑 Dark Scroll Bar" 1
 
 @var checkbox displayFullTitle         "  🎦 Full Title For Videos" 0
-@var select likeDislike                "  🎨 Like/Dislike colors" ['None', 'Navy-Blue', 'Classic']
+@var select likeDislike                "  🎨 Like/Dislike colors" ['Navy-Blue', 'None', 'Classic']
 @var checkbox moreAnimation            "  🎬 More Animations" 0
 @var checkbox watchedOverlay           "  👀 Watched Overlay" 0
 
@@ -162,7 +158,7 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
     }
     
-    /* Check if broswer support :has pseudo selectors */
+    /* Check if browser supports :has() pseudo selector */
     @css {
         @supports not selector(:has(*)) {
 
@@ -171,19 +167,21 @@ Support me: https://ko-fi.com/sapondanaisriwan
             }
 
             body::before {
-                content: 'Your browser is outdated, please update your browser. \a\a If you are Firefox users you need to follow these steps \a 1) Go to the Firefox "about:config" page. \a 2) Search and toggle "layout.css.has-selector.enabled". \a\a Tutorial: shorturl.at/jH189';
+                content: 'Your browser is outdated and does not support CSS :has(). Please update your browser (Chrome/Edge 105+, Safari 15.4+, Firefox 121+) or use AdashimaaTube Legacy.';
 
-                font-size: clamp(2rem, -7.5rem + 8vw, 8rem);
+                font-size: clamp(1.6rem, 2.5vw, 3.2rem);
                 font-weight: 400;
-                text-shadow: 1.5px 1.5px rgb(0, 0, 0);
+                line-height: 1.4;
+                text-align: center;
+                text-shadow: 1px 1px rgb(0, 0, 0);
                 color: white;
-                white-space: pre;
+                white-space: pre-wrap;
+                padding: 2rem;
+                box-sizing: border-box;
 
                 position: fixed;
+                inset: 0;
                 z-index: 100000;
-
-                width: 100vw;
-                height: 100vh;
 
                 display: flex;
                 justify-content: center;
@@ -194,20 +192,10 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 content: "";
 
                 position: fixed;
-                left: 0;
-                right: 0;
+                inset: 0;
                 z-index: 99999;
 
-                background: linear-gradient( rgba(0, 0, 0, 0) 0%,
-                rgba(0, 0, 0, 0.486) 85%,
-                rgb(0, 0, 0) 100%),
-                url(https://source.unsplash.com/random?clock%C3%97tower) no-repeat;
-                background-position: right center;
-                background-size: cover;
-
-                filter: blur(0.5rem);
-
-                height: 100vh;
+                background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
             }
         }
     }
@@ -248,6 +236,14 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 }
             }
         }
+
+        /* 2025-2026 grid-shelf-view-model Shorts shelf */
+        grid-shelf-view-model:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, a[href^="/shorts/"]) {
+            ytm-shorts-lockup-view-model-v2:nth-child(n + {shortsPerRow + 1}),
+            > div > ytm-shorts-lockup-view-model:nth-child(n + {shortsPerRow + 1}) {
+                display: none i;
+            }
+        }
  
         /* ⚒️ Custom Homepage */
         if (homePage=="Enabled") {
@@ -255,6 +251,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
             [page-subtype="home"] {
                 ytd-rich-grid-renderer {
                     --ytd-rich-grid-items-per-row: var(--video-per-row) i;
+                    --ytd-rich-grid-item-min-width: 0px i;
+                    --ytd-rich-grid-slim-items-per-row: shortsPerRow i;
                     #contents {
                         fixYoutubeLayout();
                     }
@@ -262,6 +260,13 @@ Support me: https://ko-fi.com/sapondanaisriwan
 
                 #contents.ytd-rich-grid-renderer {
                     noLimitWidth();
+                    > ytd-rich-item-renderer:empty {
+                        display: none i;
+                    }
+                }
+
+                ytd-rich-shelf-renderer[is-shorts] {
+                    --ytd-rich-grid-slim-items-per-row: shortsPerRow i;
                 }
             }
             
@@ -281,8 +286,9 @@ Support me: https://ko-fi.com/sapondanaisriwan
                     
                     #contents.ytd-rich-grid-renderer > ytd-rich-section-renderer {
                         
-                        /* Remove game card shelf #118 */
-                        &:has(ytd-rich-item-renderer[is-game-card-shelf]) {
+                        /* Remove game card & 2026 Playables shelf #118 */
+                        &:has(ytd-rich-item-renderer[is-game-card-shelf]),
+                        &:has(a[href^="/playables"]) {
                             display: none i;
                         }
                         
@@ -298,11 +304,12 @@ Support me: https://ko-fi.com/sapondanaisriwan
                         }
                         
                         &:has(ytd-rich-item-renderer[is-post]),
-                        &:has(ytd-rich-shelf-renderer[is-shorts]) {
-                            order: -1;
+                        &:has(ytd-rich-shelf-renderer[is-shorts]),
+                        &:has(grid-shelf-view-model:has(a[href^="/shorts/"])) {
+                            order: 99;
                         }
                         
-                        &:has(ytd-rich-shelf-renderer:not([is-shorts])):has(ytd-rich-item-renderer:not([is-post])) {
+                        &:has(ytd-rich-shelf-renderer:not([is-shorts])):has(ytd-rich-item-renderer:not([is-post])):not(:has(a[href^="/playables"], ytd-mini-game-card-view-model, ytd-rich-item-renderer[is-playable], ytd-rich-item-renderer[is-slim-media], ytd-rich-item-renderer[is-game-card-shelf])) {
                             display: contents;
 
                             #content.ytd-rich-section-renderer,
@@ -322,9 +329,15 @@ Support me: https://ko-fi.com/sapondanaisriwan
             }
 
             [page-subtype="home"] {
-                /* Remove the blank video thumbnail is an advertisement video that was deleted by an AdBlock extension, such as uBlock Origin, AdBlock, Adblock Plus, and others */
-                #contents > ytd-rich-item-renderer:has(#content > ytd-ad-slot-renderer) {
-                    display: none;
+                /* Remove blank/empty/ad-blocked video grid slots (prevents holes in the 4-column grid) */
+                #contents > ytd-rich-item-renderer:empty,
+                #contents > ytd-rich-item-renderer:has(> #content:empty),
+                #contents > ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+                #contents > ytd-rich-item-renderer:has(ytd-in-feed-ad-layout-renderer),
+                #contents > ytd-rich-item-renderer:has(ytd-display-ad-renderer),
+                #contents > ytd-rich-item-renderer:has(ytd-promoted-sparkles-web-renderer),
+                #contents > ytd-rich-item-renderer:has(ytd-ad-inline-playback-meta-block) {
+                    display: none i;
                 }
 
                 #contents.ytd-rich-grid-renderer {
@@ -358,7 +371,10 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 }
 
                 /* Remove channel profile from homepage */
-                [page-subtype="home"] ytd-rich-grid-media a#avatar-link {
+                [page-subtype="home"] ytd-rich-grid-media a#avatar-link,
+                [page-subtype="home"] ytd-rich-item-renderer yt-lockup-metadata-view-model .ytLockupMetadataViewModelAvatar,
+                [page-subtype="home"] ytd-rich-item-renderer yt-lockup-metadata-view-model yt-decorated-avatar-view-model,
+                [page-subtype="home"] ytd-rich-item-renderer yt-lockup-metadata-view-model avatar-view-model {
                     display: none;
                 }
             }
@@ -384,7 +400,7 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 #contents.ytd-rich-grid-renderer {
                     padding-top: 0;
                 }
-                #content.ytd-rich-section-renderer, {
+                #content.ytd-rich-section-renderer {
                     margin: 0;
                     max-width: 100%;
                 }
@@ -398,33 +414,31 @@ Support me: https://ko-fi.com/sapondanaisriwan
             
             /* https://stylus-lang.com/docs/interpolation.html#selector-interpolation */
             sideNavbar = "ytd-two-column-browse-results-renderer.grid.grid-disabled";
-            openSideNavbar = "[mini-guide-visible] " + sideNavbar;
-            closedSideNavbar = ":not([mini-guide-visible]) " + sideNavbar;
+            openSideNavbar = 'ytd-app[mini-guide-visible] [page-subtype="subscriptions"] ' + sideNavbar;
+            closedSideNavbar = 'ytd-app:not([mini-guide-visible]) [page-subtype="subscriptions"] ' + sideNavbar;
             
-            [page-subtype="subscriptions"] {
-                &{openSideNavbar} {
-                    max-width: var(--ytd-grid-max-width);
+            {openSideNavbar} {
+                max-width: var(--ytd-grid-max-width);
+            }
+            @media screen and (max-width: 1170px) { // width <= 1170px
+                {openSideNavbar} {
+                    width: var(--ytd-grid-4-columns-width);
                 }
-                @media screen and (max-width: 1170px) { // width <= 1170px
-                    &{openSideNavbar} {
-                        width: var(--ytd-grid-4-columns-width);
-                    }
+            }
+            @media screen and (min-width: 1171px) { // width >= 1171px
+                {openSideNavbar},
+                {closedSideNavbar} {
+                    width: var(--ytd-grid-5-columns-width);
                 }
-                @media screen and (min-width: 1171px) { // width >= 1171px
-                    &{openSideNavbar},
-                    &{closedSideNavbar} {
-                        width: var(--ytd-grid-5-columns-width);
-                    }
+            }
+            @media screen and (min-width: 1440px) { // width >= 1440px
+                {openSideNavbar} {
+                    width: var(--ytd-grid-6-columns-width);
                 }
-                @media screen and (min-width: 1440px) { // width >= 1440px
-                    &{openSideNavbar} {
-                        width: var(--ytd-grid-6-columns-width);
-                    }
-                }
-                @media screen and (min-width: 1553px) { // width >= 1553px
-                    &{closedSideNavbar} {
-                        width: var(--ytd-grid-6-columns-width);
-                    }
+            }
+            @media screen and (min-width: 1553px) { // width >= 1553px
+                {closedSideNavbar} {
+                    width: var(--ytd-grid-6-columns-width);
                 }
             }
 
@@ -434,8 +448,13 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 }
             }
             
-            #avatar-link.ytd-rich-grid-media {
-                display: none if hideProfile;
+            if (hideProfile) {
+                #avatar-link.ytd-rich-grid-media,
+                [page-subtype="subscriptions"] ytd-rich-item-renderer yt-lockup-metadata-view-model .ytLockupMetadataViewModelAvatar,
+                [page-subtype="subscriptions"] ytd-rich-item-renderer yt-lockup-metadata-view-model yt-decorated-avatar-view-model,
+                [page-subtype="subscriptions"] ytd-rich-item-renderer yt-lockup-metadata-view-model avatar-view-model {
+                    display: none;
+                }
             }
             
             /* 📄 Subscriptions In A Grid Layout */
@@ -494,7 +513,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
                     }
 
                     /* Channel profile */
-                    yt-img-shadow.ytd-channel-renderer {
+                    yt-img-shadow.ytd-channel-renderer,
+                    yt-avatar-shape.ytd-channel-renderer {
                         max-width: var(--ytd-grid-base);
                         height: var(--ytd-grid-base);
                         /* Centered the channel profile */
@@ -731,6 +751,7 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 ytd-exploratory-results-renderer.ytd-item-section-renderer,
                 ytd-horizontal-card-list-renderer.ytd-item-section-renderer:not(:first-child),
                 ytd-reel-shelf-renderer.ytd-item-section-renderer,
+                grid-shelf-view-model,
                 ytd-shelf-renderer.ytd-item-section-renderer {
                     display: none;
                 }
@@ -743,8 +764,20 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 ytd-channel-renderer,
                 ytd-playlist-renderer,
                 ytd-video-renderer,
+                yt-lockup-view-model.ytLockupViewModelWrapper,
                 ytd-item-section-renderer {
                     defaultMargin();
+                }
+
+                /* 2025-2026 playlist/mix lockup cards in search grid */
+                yt-lockup-view-model.ytLockupViewModelWrapper {
+                    .ytLockupViewModelHost.ytLockupViewModelHorizontal {
+                        flex-direction: column;
+                    }
+                    a.ytLockupViewModelContentImage {
+                        width: 100% i;
+                        margin-right: 0;
+                    }
                 }
 
                 ytd-radio-renderer,
@@ -828,10 +861,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
                     line-height: 2rem;
                     font-weight: 500;
                     overflow: hidden;
-                    display: block;
                     max-height: 4rem;
                     -webkit-line-clamp: 2;
-                    display: box;
                     display: -webkit-box;
                     -webkit-box-orient: vertical;
                     text-overflow: ellipsis;
@@ -957,12 +988,17 @@ Support me: https://ko-fi.com/sapondanaisriwan
             [page-subtype="hashtag-landing-page"] {
                 ytd-rich-grid-renderer {
                     --ytd-rich-grid-items-per-row: var(--video-per-row) i;
+                    --ytd-rich-grid-item-min-width: 0px i;
                     #contents.ytd-rich-grid-renderer {
                         fixYoutubeLayout();
                         noLimitWidth();
                     }
                 }
                 ytd-feed-filter-chip-bar-renderer,
+                chip-bar-view-model,
+                yt-tab-group-shape,
+                ytd-tabbed-page-header #page-header-container,
+                ytd-tabbed-page-header yt-page-header-view-model,
                 #hashtag-info-container.ytd-hashtag-header-renderer {
                     margin-inline: auto;
                     max-width: calc(var(--video-per-row) * (var(--ytd-rich-grid-item-max-width) + var(--ytd-rich-grid-item-margin)));
@@ -980,10 +1016,16 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 
                 ytd-rich-grid-renderer {
                     --ytd-rich-grid-items-per-row: var(--video-per-row) i if channelPage=="Enabled";
+                    --ytd-rich-grid-item-min-width: 0px i if channelPage=="Enabled";
                     /* Set to be treated as if they were the children of their parent element */
                     #contents {
                         fixYoutubeLayout();
-                    }   
+                    }
+                    ytd-rich-item-renderer > yt-lockup-view-model,
+                    ytd-rich-item-renderer .ytLockupViewModelHost,
+                    ytd-rich-item-renderer a.ytLockupViewModelContentImage {
+                        width: 100%;
+                    }
                 }
 
                 if (channelNoLimitWidth) {
@@ -1020,6 +1062,34 @@ Support me: https://ko-fi.com/sapondanaisriwan
     if (customOldLayout=="Enabled") {
 
         if (oldSearchBox) {
+            /* 2025-2026 yt-searchbox */
+            yt-searchbox.ytd-masthead {
+                .ytSearchboxComponentInputContainer,
+                .ytSearchboxComponentInputBox,
+                button.ytSearchboxComponentSearchButton {
+                    height: 31.6px;
+                }
+
+                .ytSearchboxComponentInputBox {
+                    padding-left: 4px i;
+                }
+
+                input.ytSearchboxComponentInput {
+                    padding: 1px 2px i;
+                    margin-left: 4px;
+                }
+
+                .ytSearchboxComponentInnerSearchIcon {
+                    display: none;
+                }
+            }
+
+            .ytSearchboxComponentSuggestionsContainer,
+            .ytSuggestionComponentRoundedSuggestion {
+                border-radius: borderRadius i;
+            }
+
+            /* Legacy ytd-searchbox fallback */
             ytd-searchbox.ytd-masthead {
                 > #search-icon-legacy.ytd-searchbox,
                 > #search-form.ytd-searchbox {
@@ -1055,7 +1125,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
             }
 
             @css {
-                [d="M20.87,20.17l-5.59-5.59C16.35,13.35,17,11.75,17,10c0-3.87-3.13-7-7-7s-7,3.13-7,7s3.13,7,7,7c1.75,0,3.35-0.65,4.58-1.71 l5.59,5.59L20.87,20.17z M10,16c-3.31,0-6-2.69-6-6s2.69-6,6-6s6,2.69,6,6S13.31,16,10,16z"] {
+                [d="M20.87,20.17l-5.59-5.59C16.35,13.35,17,11.75,17,10c0-3.87-3.13-7-7-7s-7,3.13-7,7s3.13,7,7,7c1.75,0,3.35-0.65,4.58-1.71 l5.59,5.59L20.87,20.17z M10,16c-3.31,0-6-2.69-6-6s2.69-6,6-6s6,2.69,6,6S13.31,16,10,16z"],
+                [d="M11 2a9 9 0 105.641 16.01.966.966 0 00.152.197l3.5 3.5a1 1 0 101.414-1.414l-3.5-3.5a1 1 0 00-.197-.153A8.96 8.96 0 0020 11a9 9 0 00-9-9Zm0 2a7 7 0 110 14 7 7 0 010-14Z"] {
                     d: path("M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z")
                 }
             }
@@ -1117,14 +1188,43 @@ Support me: https://ko-fi.com/sapondanaisriwan
                     color: var(--yt-spec-text-primary) i;
                 }
 
-                .metadata-text-wrapper.ytd-playlist-header-renderer {
+                .metadata-text-wrapper.ytd-playlist-header-renderer,
+                .ytPageHeaderViewModelContentMetadata {
                     --yt-endpoint-color: var(--yt-spec-text-primary) i;
                     --yt-endpoint-hover-color: var(--yt-spec-text-primary) i;
+                }
+
+                /* 2025-2026 yt-page-header-view-model playlist header */
+                yt-page-header-view-model {
+                    .ytPageHeaderViewModelBackground,
+                    cinematic-container-view-model,
+                    .ytCinematicContainerViewModelBackgroundGradient {
+                        border-radius: 0 i;
+                    }
+                    h1.dynamicTextViewModelH1 {
+                        font-family: "Roboto", "Arial", sans-serif i;
+                        font-size: 2.4rem;
+                        line-height: 3.2rem;
+                        font-weight: 400;
+                        color: var(--yt-spec-text-primary) i;
+                    }
+                    .ytPageHeaderViewModelTitleOverlay,
+                    .ytPageHeaderViewModelContentMetadataOverlay,
+                    .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextTonal,
+                    .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextText {
+                        color: var(--yt-spec-text-primary) i;
+                    }
+                    img.ytCinematicContainerViewModelBackgroundImage {
+                        display: none;
+                    }
                 }
             }
 
             html[dark] [page-subtype="playlist"] {
-                div.immersive-header-background-wrapper.style-scope.ytd-playlist-header-renderer > div {
+                div.immersive-header-background-wrapper.style-scope.ytd-playlist-header-renderer > div,
+                .ytPageHeaderViewModelBackground,
+                cinematic-container-view-model,
+                .ytCinematicContainerViewModelBackgroundGradient {
                     background: var(--yt-spec-general-background-a) i;
                 }
             }
@@ -1134,12 +1234,16 @@ Support me: https://ko-fi.com/sapondanaisriwan
                     background: var(--yt-spec-white-3) i;
                 }
 
-                div.immersive-header-background-wrapper.style-scope.ytd-playlist-header-renderer > div {
+                div.immersive-header-background-wrapper.style-scope.ytd-playlist-header-renderer > div,
+                .ytPageHeaderViewModelBackground,
+                cinematic-container-view-model,
+                .ytCinematicContainerViewModelBackgroundGradient {
                     background: var(--yt-spec-white-2) i;
                 }
 
                 /* Shuffle button */
-                .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--tonal {
+                .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--tonal,
+                .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextTonal {
                     background: var(--yt-spec-base-background);
                     &:hover {
                         background: var(--yt-spec-static-overlay-filled-hover);
@@ -1198,13 +1302,14 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 }
             }
             
-            /* Tabs container on hashtag page */
-            #tabs-inner-container.ytd-hashtag-header-renderer { 
-                background: var(--yt-spec-general-background-a) i;
-            }
-            
+            /* Tabs container on hashtag & channel pages (2025-2026 yt-page-header-view-model) */
+            #tabs-inner-container.ytd-hashtag-header-renderer,
             #page-header.ytd-tabbed-page-header,
-            #tabs-inner-container.ytd-c4-tabbed-header-renderer, #channel-header.ytd-c4-tabbed-header-renderer {
+            #page-header-container.ytd-tabbed-page-header,
+            ytd-tabbed-page-header,
+            yt-page-header-renderer,
+            #tabs-inner-container.ytd-c4-tabbed-header-renderer,
+            #channel-header.ytd-c4-tabbed-header-renderer {
                 background: var(--yt-spec-general-background-a) i;
             }
             
@@ -1212,11 +1317,57 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 background: var(--yt-spec-general-background-a) i;
             }
 
-            ytd-browse[page-subtype="channels"] {
+            /* True 2021-2022 dark palette (hardcoded fallbacks since 2026 drops legacy --yt-spec-* vars) */
+            html[dark] {
+                body,
+                ytd-app,
+                ytd-app[darker-dark-theme],
+                ytd-watch-flexy,
+                ytd-search,
+                html[dark],
+                html[dark] body,
+                ytd-app,
+                ytd-page-manager,
+                ytd-browse[page-subtype="channels"],
+                ytd-browse[page-subtype="hashtag-landing-page"],
+                ytd-browse[page-subtype="home"],
+                ytd-browse[page-subtype="subscriptions"],
+                ytd-browse[page-subtype="playlist"] {
+                    background: #181818 i;
+                    background-color: #181818 i;
+                }
+
+                ytd-masthead,
+                ytd-masthead #container.ytd-masthead,
+                #guide-content.ytd-app,
+                tp-yt-app-drawer #contentContainer,
+                ytd-mini-guide-renderer,
+                ytd-mini-guide-renderer #items.ytd-mini-guide-renderer,
+                [page-subtype="home"] #chips-wrapper.ytd-feed-filter-chip-bar-renderer,
+                [page-subtype="home"] chip-bar-view-model .ytChipBarViewModelChipBarScrollContainer {
+                    background: #202020 i;
+                    background-color: #202020 i;
+                }
+
+                ytd-masthead #container.ytd-masthead {
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                }
+
+                #cinematics.ytd-watch-flexy,
+                #cinematics-container.ytd-watch-flexy {
+                    display: none i;
+                }
+            }
+
+            ytd-browse[page-subtype="channels"],
+            ytd-browse[page-subtype="hashtag-landing-page"],
+            ytd-browse[page-subtype="home"],
+            ytd-browse[page-subtype="subscriptions"] {
                 background: var(--yt-spec-general-background-b) i;
             }
             
-            [page-subtype="home"] #chips-wrapper.ytd-feed-filter-chip-bar-renderer {
+            [page-subtype="home"] #chips-wrapper.ytd-feed-filter-chip-bar-renderer,
+            [page-subtype="home"] chip-bar-view-model .ytChipBarViewModelChipBarScrollContainer {
                 background-color: var(--yt-spec-brand-background-primary) i;
                 border-top: 1px solid var(--yt-spec-10-percent-layer) i;
                 border-bottom: 1px solid var(--yt-spec-10-percent-layer) i;
@@ -1298,7 +1449,11 @@ Support me: https://ko-fi.com/sapondanaisriwan
                     &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
                     &.yt-spec-button-shape-next--call-to-action.yt-spec-button-shape-next--outline,
                     &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled,
-                    &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--outline {
+                    &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--outline,
+                    &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal,
+                    &.ytSpecButtonShapeNextCallToAction.ytSpecButtonShapeNextOutline,
+                    &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled,
+                    &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextOutline {
                         color: var(--yt-spec-call-to-action) i;
                         border: 1px solid var(--yt-spec-call-to-action) i;
                         border-radius: buttonRadius i if (customOldLayout=="Enabled");
@@ -1315,7 +1470,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
             } */
             
             #edit-buttons ytd-button-renderer > yt-button-shape > a {
-                &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+                &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+                &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
                     color: var(--yt-spec-text-primary-inverse) i;
                     background-color: var(--yt-spec-call-to-action) i;
                 }
@@ -1323,7 +1479,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
 
             #buttons > ytd-button-renderer > yt-button-shape > a,
             #sign-in-button > yt-button-shape > a {
-                &.yt-spec-button-shape-next--call-to-action.yt-spec-button-shape-next--outline {
+                &.yt-spec-button-shape-next--call-to-action.yt-spec-button-shape-next--outline,
+                &.ytSpecButtonShapeNextCallToAction.ytSpecButtonShapeNextOutline {
                     color: var(--yt-spec-call-to-action) i;
                     border: 1px solid var(--yt-spec-call-to-action) i;
                     border-radius: buttonRadius i if (customOldLayout=="Enabled");
@@ -1331,7 +1488,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
             }
 
             #post-button > yt-button-shape > button {
-                &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled {
+                &.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled,
+                &.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled {
                     color: var(--yt-spec-text-primary-inverse) i;
                     background-color: var(--yt-spec-call-to-action) i;
                 }
@@ -1373,6 +1531,16 @@ Support me: https://ko-fi.com/sapondanaisriwan
         #meta-contents[hidden] ytd-expander.ytd-video-secondary-info-renderer[collapsed] {
             --ytd-expander-collapsed-height: 100% i if descriptionExpanded;
         }
+
+        if (descriptionExpanded) {
+            /* 2025-2026 ytd-watch-metadata #description-inline-expander */
+            /* Note: #expanded is empty until clicked, so unclip #snippet instead of hiding it */
+            #description-inline-expander #snippet {
+                max-height: none i;
+                -webkit-mask-image: none i;
+                mask-image: none i;
+            }
+        }
         
         if (displayDislikeText !="None") {
             languages= {
@@ -1392,9 +1560,10 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 }
             }
 
-            #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button {
+            #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button,
+            dislike-button-view-model button.ytSpecButtonShapeNextHost {
 
-                &:not(:has(div.yt-spec-button-shape-next__button-text-content > span)) {
+                &:not(:has(div.yt-spec-button-shape-next__button-text-content > span, div[class*="ButtonTextContent"] > span, .ryd-tooltip-bar-container, #text:not(:empty))) {
                     & {
                         margin: 0 20px;
                     }
@@ -1412,7 +1581,7 @@ Support me: https://ko-fi.com/sapondanaisriwan
             display: none if hideLiveChat;
         }
 
-        ytd-watch-flexy[cinematics-enabled] #secondary.ytd-watch-flexy {
+        ytd-watch-flexy #secondary.ytd-watch-flexy {
             display: none if hideRightSideVideos;
         }
 
@@ -1428,10 +1597,18 @@ Support me: https://ko-fi.com/sapondanaisriwan
             ytd-compact-video-renderer,
             ytd-reel-item-renderer,
             ytd-grid-video-renderer,
-            ytd-rich-item-renderer {
+            ytd-rich-item-renderer,
+            yt-lockup-view-model {
                 &:has(a[href^="/shorts/"]) {
                     display: none i;
                 }
+            }
+
+            /* 2025-2026 Shorts lockups & grid-shelf-view-model */
+            ytm-shorts-lockup-view-model,
+            ytm-shorts-lockup-view-model-v2,
+            grid-shelf-view-model:has(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, a[href^="/shorts/"]) {
+                display: none i;
             }
 
             /* FireFox users  */
@@ -1453,20 +1630,23 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 display: none;
             }
 
-            ytd-rich-section-renderer:has(#content > ytd-rich-shelf-renderer[is-shorts]) {
+            ytd-rich-section-renderer:has(#content > ytd-rich-shelf-renderer[is-shorts]),
+            ytd-rich-section-renderer:has(grid-shelf-view-model:has(a[href^="/shorts/"])) {
                 display: none;
             }
 
-            #endpoint.yt-simple-endpoint.ytd-guide-entry-renderer,
-            ytd-mini-guide-entry-renderer a.ytd-mini-guide-entry-renderer{
-                &[title="Shorts"] {
-                    display: none;
-                }
+            /* Sidebar & mini-guide Shorts entries (href preferred for all locales, title/aria-label fallback when href is null) */
+            ytd-mini-guide-entry-renderer:has(a[href="/shorts/"]),
+            ytd-guide-entry-renderer:has(a[href="/shorts/"]),
+            #endpoint.yt-simple-endpoint.ytd-guide-entry-renderer[title="Shorts"],
+            ytd-mini-guide-entry-renderer a.ytd-mini-guide-entry-renderer[title="Shorts"],
+            ytd-mini-guide-entry-renderer a.ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
+                display: none;
             }
 
             /* https://www.youtube.com/hashtag/shorts */
             [page-subtype="hashtag-landing-page"] {
-                ytd-rich-item-renderer:has(#content > ytd-rich-grid-media > #dismissible > ytd-thumbnail > a#thumbnail[href^="/shorts/"]) {
+                ytd-rich-item-renderer:has(a[href^="/shorts/"]) {
                     display: none;
                 }
 
@@ -1499,19 +1679,35 @@ Support me: https://ko-fi.com/sapondanaisriwan
 
         /* ❌ Remove Tabs */
         #header ytd-feed-filter-chip-bar-renderer,
-        ytd-watch-next-secondary-results-renderer yt-related-chip-cloud-renderer {
+        #header chip-bar-view-model,
+        ytd-rich-grid-renderer > #header chip-bar-view-model,
+        ytd-watch-next-secondary-results-renderer yt-related-chip-cloud-renderer,
+        ytd-watch-next-secondary-results-renderer chip-bar-view-model {
             display: none if hideTabs;
         }
 
         /*  ⬇️ Hide Download Button */
-        ytd-download-button-renderer {
-            display: none if downloadBtn;
+        if (downloadBtn) {
+            ytd-download-button-renderer {
+                display: none;
+            }
+            @css {
+                #flexible-item-buttons yt-button-view-model:has(path[d^="M12 2a1 1 0 00-1 1v11.586"]) {
+                    display: none;
+                }
+            }
         }
 
         /*  ➡️ Hide Share Button */
         if (shareBtn) {
-            #top-level-buttons-computed > ytd-button-renderer > yt-button-view-model > button {
-                display: none;
+            @css {
+                #top-level-buttons-computed button-view-model:has(path[d^="M10 3.158V7.51"]),
+                #top-level-buttons-computed > ytd-button-renderer:has(path[d^="M15,5.63L20.66,12"]),
+                #top-level-buttons-computed > ytd-button-renderer:has(path[d^="M15 5.63 20.66 12"]),
+                #top-level-buttons-computed > ytd-button-renderer > yt-button-view-model > button:has(path[d^="M15,5.63L20.66,12"]),
+                #top-level-buttons-computed > ytd-button-renderer > yt-button-view-model > button:has(path[d^="M15 5.63 20.66 12"]) {
+                    display: none;
+                }
             }
         }
 
@@ -1520,11 +1716,11 @@ Support me: https://ko-fi.com/sapondanaisriwan
             display: none if commentSection;
         }
 
-        #flexible-item-buttons yt-button-view-model {
+        #flexible-item-buttons yt-button-view-model,
+        #flexible-item-buttons button-view-model {
 
             /* Support all language except the browser that does not support :has */
             /* 🙏 Hide Thanks Button */
-            &:has([d="M12.7\,12l6.6\,6.6l-0.7\,0.7L12\,12.7l-6.6\,6.6l-0.7-0.7l6.6-6.6L4.6\,5.4l0.7-0.7l6.6\,6.6l6.6-6.6l0.7\,0.7L12.7\,12z"]),
             &:has(path[d="M16.5\,3C19.02\,3\,21\,5.19\,21\,7.99c0\,3.7-3.28\,6.94-8.25\,11.86L12\,20.59l-0.74-0.73l-0.04-0.04C6.27\,14.92\,3\,11.69\,3\,7.99 C3\,5.19\,4.98\,3\,7.5\,3c1.4\,0\,2.79\,0.71\,3.71\,1.89L12\,5.9l0.79-1.01C13.71\,3.71\,15.1\,3\,16.5\,3 M16.5\,2c-1.74\,0-3.41\,0.88-4.5\,2.28 C10.91\,2.88\,9.24\,2\,7.5\,2C4.42\,2\,2\,4.64\,2\,7.99c0\,4.12\,3.4\,7.48\,8.55\,12.58L12\,22l1.45-1.44C18.6\,15.47\,22\,12.11\,22\,7.99 C22\,4.64\,19.58\,2\,16.5\,2L16.5\,2z M11.33\,10.86c0.2\,0.14\,0.53\,0.26\,1\,0.36c0.47\,0.1\,0.86\,0.22\,1.18\,0.35 c0.99\,0.4\,1.49\,1.09\,1.49\,2.07c0\,0.7-0.28\,1.27-0.83\,1.71c-0.33\,0.26-0.73\,0.43-1.17\,0.54V17h-2v-1.16 c-0.18-0.05-0.37-0.1-0.53-0.19c-0.46-0.23-0.92-0.55-1.18-0.95C9.15\,14.48\,9.06\,14.24\,9\,14h2c0.05\,0.09\,0.07\,0.18\,0.15\,0.25 c0.23\,0.19\,0.54\,0.29\,0.92\,0.29c0.36\,0\,0.63-0.07\,0.82-0.22s0.28-0.35\,0.28-0.59c0-0.25-0.11-0.45-0.34-0.6s-0.59-0.27-1.1-0.39 c-1.67-0.39-2.51-1.16-2.51-2.34c0-0.68\,0.26-1.26\,0.78-1.71c0.28-0.25\,0.62-0.43\,1-0.54V7h2v1.12c0.46\,0.11\,0.85\,0.29\,1.18\,0.57 C14.59\,9.05\,14.9\,9.48\,15\,10h-2c-0.04-0.09-0.1-0.17-0.16-0.24c-0.17-0.19-0.44-0.29-0.81-0.29c-0.32\,0-0.56\,0.08-0.74\,0.24 c-0.17\,0.16-0.26\,0.36-0.26\,0.6C11.03\,10.53\,11.13\,10.72\,11.33\,10.86z"]),
             &:has([d="M11 17h2v-1h1c.55 0 1-.45 1-1v-3c0-.55-.45-1-1-1h-3v-1h4V8h-2V7h-2v1h-1c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h3v1H9v2h2v1zm5.5-15c-1.74 0-3.41.88-4.5 2.28C10.91 2.88 9.24 2 7.5 2 4.42 2 2 4.64 2 7.99c0 4.12 3.4 7.48 8.55 12.58L12 22l1.45-1.44C18.6 15.47 22 12.11 22 7.99 22 4.64 19.58 2 16.5 2zm-3.75 17.85-.75.74-.74-.73-.04-.04C6.27 14.92 3 11.69 3 7.99 3 5.19 4.98 3 7.5 3c1.4 0 2.79.71 3.71 1.89L12 5.9l.79-1.01C13.71 3.71 15.1 3 16.5 3 19.02 3 21 5.19 21 7.99c0 3.7-3.28 6.94-8.25 11.86z"]){
                 display: none if thanksBtn;
@@ -1540,9 +1736,19 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 display: none if tranScriptBtn;
             }
             
-            /* 💾 Hide Save Button */
+            /* 💾 Hide Save Button (legacy playlist-plus) */
             &:has(path[d="M22\,13h-4v4h-2v-4h-4v-2h4V7h2v4h4V13z M14\,7H2v1h12V7z M2\,12h8v-1H2V12z M2\,16h8v-1H2V16z"]) {
                 display: none if saveBtn;
+            }
+        }
+
+        /* 💾 Hide Save Button (2025-2026 Delhi bookmark icon) */
+        if (saveBtn) {
+            @css {
+                #flexible-item-buttons yt-button-view-model:has(path[d^="M19 2H5a2 2 0 00-2 2v16.887"]),
+                #flexible-item-buttons button-view-model:has(path[d^="M19 2H5a2 2 0 00-2 2v16.887"]) {
+                    display: none;
+                }
             }
         }
 
@@ -1550,8 +1756,10 @@ Support me: https://ko-fi.com/sapondanaisriwan
         if (textBtn) {
             /* Removes text on all buttons except for like/dislike buttons */
             #top-level-buttons-computed > ytd-button-renderer,
+            #top-level-buttons-computed > button-view-model,
             #flexible-item-buttons {
-                \yt-button-shape > button span {
+                \yt-button-shape > button span,
+                \button.ytSpecButtonShapeNextHost > div[class*="ButtonTextContent"] {
                     display: none;
                 }
             }
@@ -1564,7 +1772,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
                 }
             }
 
-            #flexible-item-buttons yt-button-shape button {
+            #flexible-item-buttons yt-button-shape button,
+            #flexible-item-buttons button.ytSpecButtonShapeNextHost {
                 padding-left: 8px;
             }
         }
@@ -1594,30 +1803,35 @@ Support me: https://ko-fi.com/sapondanaisriwan
         
         /* 🎨 Like/Dislike colors */
         if (customOldLayout=="Enabled" && !oldIcons && hideLikeAnimation) {
-            ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+            ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon,
+            like-button-view-model button[aria-pressed="true"] .yt-icon-shape {
                 content: var(--like-img2);
                 filter: invert(51%) sepia(96%) saturate(1268%) hue-rotate(185deg) brightness(101%) contrast(103%) if (likeDislike=="Navy-Blue");
                 filter: invert(58%) sepia(42%) saturate(5218%) hue-rotate(87deg) brightness(119%) contrast(125%) if (likeDislike=="Classic");
             }
 
-            html[dark] ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+            html[dark] ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon,
+            html[dark] like-button-view-model button[aria-pressed="true"] .yt-icon-shape {
                 filter: invert() if (likeDislike=="None");
             }
 
-            html:not([dark]) ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+            html:not([dark]) ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon,
+            html:not([dark]) like-button-view-model button[aria-pressed="true"] .yt-icon-shape {
                 filter: invert(0) if (likeDislike=="None");
             }
         }
 
         if (customOldLayout=="Enabled" && oldIcons) {
-            ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
+            ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon,
+            like-button-view-model button[aria-pressed="true"] .yt-icon-shape {
                 filter: invert(51%) sepia(96%) saturate(1268%) hue-rotate(185deg) brightness(101%) contrast(103%) i if (likeDislike=="Navy-Blue");
                 filter: invert(58%) sepia(42%) saturate(5218%) hue-rotate(87deg) brightness(119%) contrast(125%) i if (likeDislike=="Classic");
             }
         }
 
         /* 👍 Like Button Color */
-        #segmented-like-button button[aria-pressed="true"] yt-icon path {
+        #segmented-like-button button[aria-pressed="true"] yt-icon path,
+        like-button-view-model button[aria-pressed="true"] path {
             if (likeDislike=="Navy-Blue") {
                 fill: var(--color1) i;
                 stroke: var(--color1) i;
@@ -1630,20 +1844,77 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         /* 👎 Dislike Button Color */
-        #segmented-dislike-button button[aria-pressed="true"] yt-icon path {
-            fill: var(--dislike-red) i if (likeDislike=="Classic");
-            fill: var(--color1) i if (likeDislike=="Navy-Blue");
+        #segmented-dislike-button button[aria-pressed="true"] yt-icon path,
+        dislike-button-view-model button[aria-pressed="true"] path {
+            if (likeDislike=="Classic") {
+                fill: var(--dislike-red) i;
+                stroke: var(--dislike-red) i;
+            }
+            if (likeDislike=="Navy-Blue") {
+                fill: var(--color1) i;
+                stroke: var(--color1) i;
+            }
         }
 
         /* Comments section */
-        #like-button yt-button-shape button[aria-pressed="true"] path {
-            fill: var(--color1) i if (likeDislike=="Navy-Blue");
-            fill: var(--like-lime) i if (likeDislike=="Classic");
+        #like-button yt-button-shape button[aria-pressed="true"] path,
+        ytd-comment-engagement-bar #like-button button[aria-pressed="true"] path,
+        ytd-comment-engagement-bar #like-button button[aria-pressed="true"] svg[viewBox="0 0 18 18"] path {
+            if (likeDislike=="Navy-Blue") {
+                fill: #065fd4 i;
+                stroke: #065fd4 i;
+            } else if (likeDislike=="Classic") {
+                fill: var(--like-lime) i;
+                stroke: var(--like-lime) i;
+            } else {
+                fill: #030303 i;
+                stroke: #030303 i;
+            }
         }
 
-        #dislike-button yt-button-shape button[aria-pressed="true"] path {
-            fill: var(--color1) i if (likeDislike=="Navy-Blue");
-            fill: var(--dislike-red) i if (likeDislike=="Classic");
+        html[dark] #like-button yt-button-shape button[aria-pressed="true"] path,
+        html[dark] ytd-comment-engagement-bar #like-button button[aria-pressed="true"] path,
+        html[dark] ytd-comment-engagement-bar #like-button button[aria-pressed="true"] svg[viewBox="0 0 18 18"] path {
+            if (likeDislike=="Navy-Blue") {
+                fill: var(--color1) i;
+                stroke: var(--color1) i;
+            } else if (likeDislike=="Classic") {
+                fill: var(--like-lime) i;
+                stroke: var(--like-lime) i;
+            } else {
+                fill: #fff i;
+                stroke: #fff i;
+            }
+        }
+
+        #dislike-button yt-button-shape button[aria-pressed="true"] path,
+        ytd-comment-engagement-bar #dislike-button button[aria-pressed="true"] path,
+        ytd-comment-engagement-bar #dislike-button button[aria-pressed="true"] svg[viewBox="0 0 18 18"] path {
+            if (likeDislike=="Navy-Blue") {
+                fill: #065fd4 i;
+                stroke: #065fd4 i;
+            } else if (likeDislike=="Classic") {
+                fill: var(--dislike-red) i;
+                stroke: var(--dislike-red) i;
+            } else {
+                fill: #030303 i;
+                stroke: #030303 i;
+            }
+        }
+
+        html[dark] #dislike-button yt-button-shape button[aria-pressed="true"] path,
+        html[dark] ytd-comment-engagement-bar #dislike-button button[aria-pressed="true"] path,
+        html[dark] ytd-comment-engagement-bar #dislike-button button[aria-pressed="true"] svg[viewBox="0 0 18 18"] path {
+            if (likeDislike=="Navy-Blue") {
+                fill: var(--color1) i;
+                stroke: var(--color1) i;
+            } else if (likeDislike=="Classic") {
+                fill: var(--dislike-red) i;
+                stroke: var(--dislike-red) i;
+            } else {
+                fill: #fff i;
+                stroke: #fff i;
+            }
         }
 
         /* 👀 Watched Overlay */
@@ -1722,7 +1993,11 @@ Support me: https://ko-fi.com/sapondanaisriwan
             ytd-compact-video-renderer,
             ytd-grid-video-renderer,
             ytd-rich-item-renderer,
+            yt-lockup-view-model,
+            ytm-shorts-lockup-view-model,
+            ytm-shorts-lockup-view-model-v2,
             ytd-comment-renderer,
+            ytd-comment-view-model,
             ytd-compact-playlist-renderer,
             ytd-grid-renderer,
             ytd-video-renderer,
@@ -1738,13 +2013,15 @@ Support me: https://ko-fi.com/sapondanaisriwan
             }
 
             ytd-video-primary-info-renderer[flex-menu-enabled] #menu-container.ytd-video-primary-info-renderer,
-            ytd-watch-metadata[flex-menu-enabled] #actions.ytd-watch-metadata ytd-menu-renderer.ytd-watch-metadata {
+            ytd-watch-metadata[flex-menu-enabled] #actions.ytd-watch-metadata ytd-menu-renderer.ytd-watch-metadata,
+            ytd-watch-metadata #actions.ytd-watch-metadata ytd-menu-renderer.ytd-watch-metadata {
                 animation: slideInLeft .7s;
             }
 
             .ytd-watch-flexy h1.title.ytd-video-primary-info-renderer,
             .style-scope.ytd-watch-flexy #container #info-text,
-            ytd-watch-metadata > div#above-the-fold > #title {
+            ytd-watch-metadata > div#above-the-fold > #title,
+            yt-page-header-view-model .ytPageHeaderViewModelHeadline {
                 animation: slideInRight .7s;
             }
         }
@@ -1772,6 +2049,16 @@ Support me: https://ko-fi.com/sapondanaisriwan
                     max-height: unset i;
                     -webkit-line-clamp: unset i;
                 }
+            }
+
+            /* 2025-2026 yt-lockup-view-model & Shorts titles */
+            h3.ytLockupMetadataViewModelHeadingReset,
+            a.ytLockupMetadataViewModelTitle,
+            h3.shortsLockupViewModelHostMetadataTitle,
+            a.shortsLockupViewModelHostOutsideMetadataEndpoint {
+                max-height: unset i;
+                -webkit-line-clamp: unset i;
+                display: block i;
             }
         }
 
@@ -1807,7 +2094,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
         /* ✅ Blue Check Mark */
         if (blueCheckMark) {
             @css {
-                [d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zM9.8 17.3l-4.2-4.1L7 11.8l2.8 2.7L17 7.4l1.4 1.4-8.6 8.5z"] {
+                [d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zM9.8 17.3l-4.2-4.1L7 11.8l2.8 2.7L17 7.4l1.4 1.4-8.6 8.5z"],
+                [d="M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm5.707 7.293a1 1 0 010 1.414L10 17.414l-3.707-3.707a1 1 0 111.414-1.414L10 14.586l6.293-6.293a1 1 0 011.414 0Z"] {
                     color: #1d9bf0;
                     d: path("M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z");
                 }
@@ -1815,28 +2103,9 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
     }
 
-    /* REVERT WATCH PAGE */
+    /* REVERT WATCH PAGE (rebuilt on active ytd-watch-metadata for 2025-2026 YouTube) */
     if (customOldLayout=="Enabled" && oldWatchpage) {
 
-/*         ytd-watch-metadata {
-            display: none i;
-        } */
-
-        #meta-contents[hidden],
-        #info-contents[hidden] {
-            display: block i;
-        }
-
-        /* Remove morden description when expaneded */
-        #description.ytd-watch-metadata {
-            display: none;
-        }
-        
-        /* Temporary fix */
-        ytd-watch-metadata[description-collapsed] #description.ytd-watch-metadata {
-            display: none;
-        }
-        
         #actions.ytd-watch-metadata {
             min-width: unset;
         }
@@ -1845,49 +2114,10 @@ Support me: https://ko-fi.com/sapondanaisriwan
         ytd-watch-metadata ytd-metadata-row-container-renderer {
             display: none;
         }
-        
-        #owner.ytd-watch-metadata {
-            visibility: hidden;
-        }
 
-        .super-title.ytd-video-primary-info-renderer:not([is-empty]) {
-            display: block i;
-            margin-top: -55px;
-            margin-bottom: 40px;
-        }
-        
-        ytd-watch-flexy #below.ytd-watch-flexy:has(ytd-watch-metadata #title.ytd-watch-metadata ytd-badge-supported-renderer:not([hidden])) {
-            .super-title.ytd-video-primary-info-renderer:not([is-empty]) {
-                display: block i;
-                margin-top: -75px;
-                margin-bottom: 60px;
-            }
-        }
-        
-        ytd-video-primary-info-renderer #container > :not(#info){
-            display: none;
-        }
-        
-        ytd-video-primary-info-renderer[flex-menu-enabled] #menu-container.ytd-video-primary-info-renderer {
-            display: none;
-        }
-        
-        ytd-video-primary-info-renderer {
-            position: absolute;
-        }
-        
-        #info-contents {
-            bottom: 45px;
-            position: relative;
-        }
-        
         #owner.ytd-watch-metadata {
             min-width: unset;
-        }
-        
-        ytd-video-primary-info-renderer {
-            padding: 0 i;
-            border: none;
+            visibility: visible;
         }
         
         ytd-watch-metadata.ytd-watch-flexy {
@@ -1912,18 +2142,180 @@ Support me: https://ko-fi.com/sapondanaisriwan
             z-index: 1;
         }
         
-        #top-row.ytd-watch-metadata {
-            border-bottom: 1px solid var(--yt-spec-10-percent-layer);
-            padding-bottom: 10px;
+        #above-the-fold.ytd-watch-metadata {
+            display: grid i;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas: "title title" "info actions" "owner owner" "desc desc";
+            align-items: center;
+            row-gap: 0;
         }
-        
-/*         ytd-video-primary-info-renderer[has-date-text] #info-text.ytd-video-primary-info-renderer {
+
+        #title-row.ytd-watch-metadata {
+            grid-area: title;
+            width: 100%;
+        }
+
+        #top-row.ytd-watch-metadata,
+        #bottom-row.ytd-watch-metadata,
+        #description.ytd-watch-metadata,
+        #description-inner.ytd-watch-metadata {
+            display: contents i;
+        }
+
+        ytd-watch-info-text#ytd-watch-info-text {
+            grid-area: info;
+            padding: 8px 0 12px 0 i;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1) i;
+            align-self: stretch;
             display: flex i;
+            align-items: center;
+            min-width: 0;
+            color: #606060;
+            font-size: 1.4rem;
         }
-        
-        ytd-video-primary-info-renderer #container > :not(#info) {
-            display: none i;
-        } */
+
+        html[dark] ytd-watch-info-text#ytd-watch-info-text {
+            border-bottom-color: rgba(255, 255, 255, 0.1) i;
+            color: #aaa;
+        }
+
+        #actions.ytd-watch-metadata {
+            grid-area: actions;
+            padding: 8px 0 12px 0 i;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1) i;
+            align-self: stretch;
+            display: flex i;
+            align-items: center;
+            justify-content: flex-end;
+            margin: 0 i;
+        }
+
+        html[dark] #actions.ytd-watch-metadata {
+            border-bottom-color: rgba(255, 255, 255, 0.1) i;
+        }
+
+        #owner.ytd-watch-metadata {
+            grid-area: owner;
+            display: flex i;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0 12px 0 i;
+            margin: 0 i;
+            width: 100% i;
+            box-sizing: border-box;
+            min-width: unset;
+            visibility: visible;
+
+            > ytd-video-owner-renderer {
+                flex: 1 1 auto i;
+                min-width: 0;
+            }
+        }
+
+        #description-inline-expander {
+            grid-area: desc;
+            padding: 0 0 16px 64px i;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1) i;
+            margin: 0 i;
+            background: transparent i;
+            text-align: left i;
+
+            tp-yt-paper-button#expand:not([hidden]),
+            tp-yt-paper-button#collapse:not([hidden]) {
+                position: static i;
+                display: inline-block i;
+                margin: 8px 0 0 0 i;
+                padding: 0 i;
+                color: #606060 i;
+                text-transform: uppercase;
+                font-size: 1.2rem;
+                font-weight: 500;
+            }
+        }
+
+        html[dark] #description-inline-expander {
+            border-bottom-color: rgba(255, 255, 255, 0.1) i;
+
+            tp-yt-paper-button#expand:not([hidden]),
+            tp-yt-paper-button#collapse:not([hidden]) {
+                color: #aaa i;
+            }
+        }
+
+        /* Revert 2025-2026 Delhi player frosted pill controls & pink progress gradient */
+        #movie_player.ytp-delhi-modern {
+            .ytp-chrome-controls,
+            .ytp-chrome-controls .ytp-button,
+            .ytp-left-controls > .ytp-button,
+            .ytp-play-button,
+            .ytp-volume-area,
+            .ytp-mute-button,
+            .ytp-time-display,
+            .ytp-time-wrapper,
+            .ytp-time-wrapper-delhi,
+            .ytp-time-contents,
+            .ytp-chapter-title,
+            .ytp-right-controls,
+            .ytp-right-controls-left,
+            .ytp-right-controls-right {
+                background: transparent i;
+                background-color: transparent i;
+                background-image: none i;
+                backdrop-filter: none i;
+                -webkit-backdrop-filter: none i;
+                box-shadow: none i;
+                border: none i;
+                border-radius: 0 i;
+            }
+
+            .ytp-button::before,
+            .ytp-button::after {
+                background: transparent i;
+                background-image: none i;
+                backdrop-filter: none i;
+                -webkit-backdrop-filter: none i;
+                box-shadow: none i;
+                border-radius: 0 i;
+            }
+
+            .ytp-progress-list,
+            .ytp-progress-bar,
+            .ytp-play-progress,
+            .ytp-play-progress.ytp-swatch-background-color,
+            .ytp-load-progress {
+                border-radius: 0 i;
+                height: 3px i;
+            }
+
+            .ytp-progress-bar-container:hover {
+                .ytp-progress-bar,
+                .ytp-progress-list,
+                .ytp-play-progress,
+                .ytp-load-progress {
+                    height: 5px i;
+                }
+            }
+
+            .ytp-chrome-controls {
+                height: 40px i;
+                line-height: 40px i;
+            }
+
+            .ytp-play-progress,
+            .ytp-play-progress.ytp-swatch-background-color,
+            .ytp-scrubber-button,
+            .ytp-scrubber-button.ytp-swatch-background-color {
+                background: #f00 i;
+                background-image: none i;
+            }
+
+            &:not(.ytp-autohide) .ytp-gradient-bottom {
+                display: block i;
+                opacity: 1 i;
+                height: 98px i;
+                background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent) i;
+            }
+        }
         
         #comment-teaser.ytd-watch-metadata {
             display: none;
@@ -1942,17 +2334,20 @@ Support me: https://ko-fi.com/sapondanaisriwan
         
         /* ----- Reverts Videos title (New UI) ----- */
         #video-title.ytd-rich-grid-slim-media,
-        #video-title.ytd-rich-grid-media {
-            font-size: 1.4rem;
-            line-height: 2rem;
-            max-height: 4rem;
+        #video-title.ytd-rich-grid-media,
+        a.ytLockupMetadataViewModelTitle,
+        .ytLockupMetadataViewModelTitle {
+            font-size: 1.4rem i;
+            line-height: 2rem i;
+            max-height: 4rem i;
         }
 
         /* View count and the upload date */
         ytd-video-meta-block[rich-meta] #metadata-line.ytd-video-meta-block,
 
         /* Channel author */
-        ytd-video-meta-block[rich-meta] #byline-container.ytd-video-meta-block {
+        ytd-video-meta-block[rich-meta] #byline-container.ytd-video-meta-block,
+        yt-content-metadata-view-model .ytContentMetadataViewModelMetadataRow {
             font-family: "Roboto", "Arial", sans-serif;
             font-size: 1.2rem;
             line-height: 1.8rem;
@@ -1966,7 +2361,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
 
 
         /* Reverts the channel author on watchpage*/
-        #channel-name.ytd-video-owner-renderer {
+        #channel-name.ytd-video-owner-renderer,
+        #attributed-channel-name.ytd-video-owner-renderer {
             font-family: "Roboto", "Arial", sans-serif;
             font-size: 1.4rem;
             line-height: 2rem;
@@ -1977,35 +2373,58 @@ Support me: https://ko-fi.com/sapondanaisriwan
             overflow-y: unset;
         }
 
-        #menu.ytd-video-primary-info-renderer {
-            top: 0;
-        }
-
-        ytd-video-primary-info-renderer[flex-menu-enabled] #info.ytd-video-primary-info-renderer {
-            margin-top: 4px;
-        }
-
-        ytd-video-primary-info-renderer {
-            padding-bottom: 14px;
-        }
-
-
         /* ----- Subscribe Button ----- */
         Subscribe() {
-            color: var(--yt-spec-static-brand-white) i;
-            background-color: var(--yt-spec-brand-button-background) i;
+            color: #fff i;
+            background-color: #c00 i;
+            background-image: none i;
+            backdrop-filter: none i;
+            -webkit-backdrop-filter: none i;
             border-radius: buttonRadius i;
+            min-width: fit-content i;
+            padding: 0 16px i;
+            width: auto i;
         }
 
         Unsubscribe() {
-            color: var(--yt-spec-text-secondary) i;
-            background-color: var(--yt-spec-badge-chip-background) i;
+            color: var(--yt-spec-text-secondary, #aaa) i;
+            background-color: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1)) i;
+            background-image: none i;
+            backdrop-filter: none i;
+            -webkit-backdrop-filter: none i;
             border-radius: buttonRadius i;
         }
 
-        /* fix bell Icon is misaligned when subscribed (ui changes) */
-        .smartimation__content > __slot-el {
+        /* Remove 2025-2026 animated gradient/Lottie overlay & mask on Subscribe button */
+        ytd-subscribe-button-renderer,
+        yt-subscribe-button-view-model {
+            yt-smartimation,
+            .ytSmartImationsHost {
+                mask-image: none i;
+                -webkit-mask-image: none i;
+            }
+            .ytAnimatedActionContentWithBackground {
+                background: none i;
+                background-image: none i;
+            }
+            .ytAnimatedActionLottie {
+                display: none i;
+            }
+            yt-button-shape#subscribe-button-shape > button.ytSpecButtonShapeNextFilled,
+            button.ytSpecButtonShapeNextFilled.ytSpecButtonShapeNextMono {
+                Subscribe();
+            }
+        }
+
+        /* fix bell Icon is misaligned when subscribed (ui changes + 2025-2026 camelCase) */
+        .smartimation__content > .__slot-el,
+        ytd-subscribe-button-renderer .ytSmartImationsContent,
+        ytd-subscribe-button-renderer yt-animated-action,
+        ytd-subscribe-button-renderer .ytAnimatedActionContent,
+        ytd-subscribe-button-renderer .ytAnimatedActionContentWithBackground {
             display: flex i;
+            flex-direction: row i;
+            align-items: center i;
         }
         
         #notification-preference-toggle-button:not([hidden]) + yt-animated-action #notification-preference-button.ytd-subscribe-button-renderer[invisible], #subscribe-button-shape.ytd-subscribe-button-renderer[invisible] {
@@ -2013,33 +2432,69 @@ Support me: https://ko-fi.com/sapondanaisriwan
             visibility: visible;
             position: static;
         }
+
+        #notification-preference-button.ytd-subscribe-button-renderer {
+            display: inline-flex i;
+            align-items: center i;
+            margin-left: 8px i;
+        }
         
         yt-button-shape.ytd-subscribe-button-renderer {
             &[hidden],
             &[invisible] {
-                display: block i;
-                > .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+                display: inline-flex i;
+                > .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+                > .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
                     Unsubscribe();
                 }
             }
         }
 
+        /* 2021 Join / GABUNG button (outlined blue instead of solid white pill) */
+        #sponsor-button.ytd-video-owner-renderer button,
+        #owner #sponsor-button button,
+        ytd-video-owner-renderer #sponsor-button button.ytSpecButtonShapeNextHost {
+            background: t i;
+            background-color: t i;
+            border: 1px solid #065fd4 i;
+            color: #065fd4 i;
+            border-radius: buttonRadius i;
+            box-shadow: none i;
+        }
+
+        html[dark] #sponsor-button.ytd-video-owner-renderer button,
+        html[dark] #owner #sponsor-button button,
+        html[dark] ytd-video-owner-renderer #sponsor-button button.ytSpecButtonShapeNextHost {
+            border-color: #3ea6ff i;
+            color: #3ea6ff i;
+        }
+
         yt-button-shape.ytd-subscribe-button-renderer:not([hidden]) {
             .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled,
+            .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled,
 
             /* Fix for Shorts */
-            .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--filled {
+            .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--filled,
+            .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextFilled {
                 Subscribe();
             }
         }
 
+        /* Shorts watch page Subscribe button (2025-2026 ytd-reel-video-renderer-cow) */
+        ytd-reel-video-renderer-cow #subscribe-button button.ytSpecButtonShapeNextFilled,
+        yt-reel-metapanel-view-model button.ytSpecButtonShapeNextFilled.ytSpecButtonShapeNextMono {
+            Subscribe();
+        }
+
         /* Subscribe button on Channel pages tap */
         ytd-subscribe-button-renderer[button-style=COMPACT_GRAY] {
-            yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+            yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+            yt-button-shape.ytd-subscribe-button-renderer .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
                 Subscribe();
             }
 
-            &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+            &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+            &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
                 Unsubscribe();
             }
         }
@@ -2047,7 +2502,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
         /* Revert notification button */
         #notification-preference-button > ytd-subscription-notification-toggle-button-renderer-next > yt-button-shape > button {
             /* Removes background color around bell icon */
-            &.yt-spec-button-shape-next.yt-spec-button-shape-next--tonal {
+            &.yt-spec-button-shape-next.yt-spec-button-shape-next--tonal,
+            &.ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal {
                 background-color: t i;
                 padding-right: 4px;
             }
@@ -2056,7 +2512,9 @@ Support me: https://ko-fi.com/sapondanaisriwan
             > div {
                 &.cbox.yt-spec-button-shape-next--button-text-content,
                 &.yt-spec-button-shape-next__secondary-icon,
-                &.yt-spec-button-shape-next__button-text-content {
+                &.yt-spec-button-shape-next__button-text-content,
+                &[class*="ButtonTextContent"],
+                &[class*="SecondaryIcon"] {
                     display: none;
                 }
             }
@@ -2076,16 +2534,101 @@ Support me: https://ko-fi.com/sapondanaisriwan
 
 
         /* Removes background color */
+        segmented-like-dislike-button-view-model,
+        .ytSegmentedLikeDislikeButtonViewModelSegmentedButtonsWrapper,
+        like-button-view-model,
+        dislike-button-view-model,
         .yt-spec-button-shape-next--call-to-action.yt-spec-button-shape-next--text,
         .yt-simple-endpoint.style-scope.ytd-subscription-notification-toggle-button-renderer yt-icon-button,
         .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
         .yt-spec-touch-feedback-shape__fill,
         .yt-spec-button-shape-next.yt-spec-button-shape-next--text.yt-spec-button-shape-next--icon-only-default,
-        .yt-spec-button-shape-next.yt-spec-button-shape-next--tonal.yt-spec-button-shape-next--icon-button {
+        .yt-spec-button-shape-next.yt-spec-button-shape-next--tonal.yt-spec-button-shape-next--icon-button,
+        .ytSpecButtonShapeNextCallToAction.ytSpecButtonShapeNextText,
+        .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal,
+        .ytSpecButtonShapeNextHost.ytSpecButtonShapeNextText.ytSpecButtonShapeNextIconButton,
+        .ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal.ytSpecButtonShapeNextIconButton,
+        yt-light-shape,
+        .contribYtLightShapeHost,
+        .contribYtLightShapeStaticRimLight,
+        .contribYtLightShapeStaticRimLightTonal,
+        .contribYtLightShapeStaticRimLightSolid,
+        .contribYtLightShapeStaticRimLightOutline,
+        .contribYtLightShapeStaticWashLight,
+        .contribYtLightShapeStaticWashLightTonal,
+        #actions .ytSpecTouchFeedbackShapeFill,
+        #actions .ytSpecTouchFeedbackShapeStroke {
+            background: t i;
             background-color: t i;
+            background-image: none i;
+            backdrop-filter: none i;
+            -webkit-backdrop-filter: none i;
+            box-shadow: none i;
+            border: none i;
+            border-radius: 0 i;
+
+            &::before,
+            &::after {
+                display: none i;
+                content: none i;
+                background: t i;
+                background-image: none i;
+                border: none i;
+            }
         }
 
-        /* Revert the profile channel */
+        /* 2021 Dark-mode creator comment author pill (#888 + #fff instead of harsh #f1f1f1) */
+        html[dark] ytd-author-comment-badge-renderer[creator] {
+            background-color: #888 i;
+            color: #fff i;
+            border-radius: 12px i;
+
+            #text.ytd-channel-name,
+            yt-icon {
+                color: #fff i;
+                fill: #fff i;
+            }
+        }
+
+        #actions button.ytSpecButtonShapeNextHost {
+            background: t i;
+            background-color: t i;
+            background-image: none i;
+            box-shadow: none i;
+            border: none i;
+            border-radius: 0 i;
+            padding: 0 8px i;
+            height: 36px i;
+            min-width: 36px i;
+            overflow: visible i;
+
+            &::before,
+            &::after {
+                display: none i;
+                background: t i;
+                border: none i;
+            }
+        }
+
+        #actions yt-smartimation,
+        #actions .ytSmartImationsHost,
+        #actions .ytSmartImationsContent,
+        #actions .ytSmartImationsEnableMasking {
+            overflow: visible i;
+            mask: none i;
+            -webkit-mask: none i;
+        }
+
+        #actions button.ytSpecButtonShapeNextHost:hover {
+            background-color: rgba(0, 0, 0, 0.05) i;
+            border-radius: 2px i;
+        }
+
+        html[dark] #actions button.ytSpecButtonShapeNextHost:hover {
+            background-color: rgba(255, 255, 255, 0.08) i;
+        }
+
+        /* Revert the profile channel (preserve collab cluster avatars at 22px) */
         #avatar.ytd-video-owner-renderer {
             width: 48px;
             height: 48px;
@@ -2095,17 +2638,24 @@ Support me: https://ko-fi.com/sapondanaisriwan
             }
         }
 
+        #owner.ytd-watch-metadata avatar-view-model .ytSpecAvatarShapeHost:not(.ytSpecAvatarShapeButtonInClusterSize22) {
+            width: 48px;
+            height: 48px;
+        }
+
         /* -----  Return Youtube dislike ----- */
         #ryd-bar,
         #ryd-bar-container {
             border-radius: 0;
         }
 
-        #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button {
+        #segmented-dislike-button > ytd-toggle-button-renderer > yt-button-shape > button,
+        dislike-button-view-model button.ytSpecButtonShapeNextHost {
             padding-right: 6px;
         }
 
-        #segmented-like-button > ytd-toggle-button-renderer > yt-button-shape > button {
+        #segmented-like-button > ytd-toggle-button-renderer > yt-button-shape > button,
+        like-button-view-model button.ytSpecButtonShapeNextHost {
             padding-left: 12px;
         }
 
@@ -2121,11 +2671,6 @@ Support me: https://ko-fi.com/sapondanaisriwan
             margin-left: 0 i;
         }
 
-        /* Reduce padding top of the video container */
-        ytd-video-primary-info-renderer {
-            padding-top: 14px;
-        }
-
         ytd-menu-renderer:not([condensed]) .ytd-menu-renderer[button-renderer] + .ytd-menu-renderer[button-renderer],
         .ytd-menu-renderer[button-renderer] + template.ytd-menu-renderer + #button.ytd-menu-renderer,
         #flexible-item-buttons.ytd-menu-renderer:not(:empty) > .ytd-menu-renderer[button-renderer],
@@ -2139,7 +2684,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         /* Remove background color and padding right of the button that cannot be use  (Youtube for kids) */
-        .yt-spec-button-shape-next--disabled.yt-spec-button-shape-next--tonal {
+        .yt-spec-button-shape-next--disabled.yt-spec-button-shape-next--tonal,
+        .ytSpecButtonShapeNextDisabled.ytSpecButtonShapeNextTonal {
             background-color: t i;
             padding-right: 6px;
             padding-left: 24px;
@@ -2147,7 +2693,9 @@ Support me: https://ko-fi.com/sapondanaisriwan
 
         /* Removes spacing between tool icon */
         .yt-spec-button-shape-next.yt-spec-button-shape-next--tonal.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--icon-button.yt-spec-button-shape-next--segmented-end,
-        .yt-spec-button-shape-next.yt-spec-button-shape-next--tonal.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--icon-leading {
+        .yt-spec-button-shape-next.yt-spec-button-shape-next--tonal.yt-spec-button-shape-next--mono.yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--icon-leading,
+        .ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextIconButton.ytSpecButtonShapeNextSegmentedEnd,
+        .ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal.ytSpecButtonShapeNextMono.ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextIconLeading {
             padding-right: 6px;
             padding-left: 24px;
         }
@@ -2157,6 +2705,7 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         yt-button-shape span[role="text"],
+        button.ytSpecButtonShapeNextHost > div[class*="ButtonTextContent"],
 
         /* Sort -> SORT */
         yt-dropdown-menu[modern-buttons] #label.yt-dropdown-menu,
@@ -2172,17 +2721,14 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         .yt-spec-button-shape-next--size-m,
-        .yt-spec-touch-feedback-shape__stroke {
-            border-radius: borderRadius i;
+        .yt-spec-touch-feedback-shape__stroke,
+        .ytSpecButtonShapeNextSizeM {
+            border-radius: buttonRadius i;
         }
 
-        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-start::after {
+        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-start::after,
+        .ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextSegmentedStart::after {
             display: none;
-        }
-
-
-        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-end {
-            border-radius: 0 18px 18px 0 i;
         }
     }
 
@@ -2193,8 +2739,11 @@ Support me: https://ko-fi.com/sapondanaisriwan
         > ytd-button-renderer[button-renderer] > yt-button-shape {
             > a:not([href="/feed/channels"]):not([href^="https://studio.youtube.com/video/"]),
             > button {
-                color: var(--yt-spec-static-brand-white);
-                background-color: var(--yt-spec-brand-button-background) i;
+                color: #fff i;
+                background-color: #c00 i;
+                background-image: none i;
+                backdrop-filter: none i;
+                -webkit-backdrop-filter: none i;
                 border-radius: buttonRadius i if (customOldLayout=="Enabled");
             }
         }
@@ -2208,6 +2757,54 @@ Support me: https://ko-fi.com/sapondanaisriwan
     /* Remove about me under channel  */
     ytd-channel-tagline-renderer {
         display: none;
+    }
+
+    /* 2025-2026 yt-page-header-view-model channel header */
+    ytd-tabbed-page-header {
+        yt-image-banner-view-model,
+        yt-image-banner-view-model img {
+            border-radius: 0 if (customOldLayout=="Enabled");
+        }
+        yt-page-header-view-model {
+            .ytPageHeaderViewModelHeadline {
+                align-items: center;
+                margin-top: 0;
+            }
+            yt-decorated-avatar-view-model {
+                width: 80px i;
+                height: 80px i;
+                flex: none i;
+                margin-right: 24px i;
+                overflow: hidden;
+                yt-avatar-shape,
+                .ytSpecAvatarShapeHost,
+                .ytSpecAvatarShapeHost > div,
+                .ytSpecAvatarShapeAvatarSizeGiant,
+                .ytSpecAvatarShapeImageOverlays,
+                img {
+                    width: 80px i;
+                    height: 80px i;
+                    margin: 0 i;
+                }
+            }
+            h1.dynamicTextViewModelH1,
+            h1.ytDynamicTextViewModelH1,
+            yt-dynamic-text-view-model h1,
+            .ytPageHeaderViewModelHeadline h1,
+            .ytPageHeaderViewModelHeadline h1 > span {
+                font-family: "Roboto", "Arial", sans-serif i;
+                font-size: 2.4rem i;
+                font-weight: 400 i;
+                line-height: 3rem i;
+                letter-spacing: normal i;
+            }
+            .ytContentMetadataViewModelMetadataRow,
+            .ytContentMetadataViewModelMetadataText,
+            yt-description-preview-view-model,
+            button {
+                font-family: "Roboto", "Arial", sans-serif i;
+            }
+        }
     }
 
     ytd-c4-tabbed-header-renderer {
@@ -2420,9 +3017,26 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         /* Switch Account */
-        yt-img-shadow.ytd-account-item-renderer {
+        yt-img-shadow.ytd-account-item-renderer,
+        yt-avatar-shape,
+        .ytSpecAvatarShapeHost,
+        avatar-view-model {
             border-radius: profileRadius;
         }
+
+        /* 2025-2026 ViewModel thumbnails, cards, banners, search dropdown */
+        yt-thumbnail-view-model,
+        .ytThumbnailViewModelImage,
+        yt-content-preview-image-view-model,
+        .ytContentPreviewImageViewModelLargeRoundedImage,
+        .shortsLockupViewModelHostThumbnailParentContainer,
+        .shortsLockupViewModelHostThumbnailParentContainerRounded,
+        .shortsLockupViewModelHostMetadataRounded,
+        yt-image-banner-view-model,
+        yt-image-banner-view-model img,
+        .ytSearchboxComponentSuggestionsContainer,
+        .ytSuggestionComponentRoundedSuggestion,
+        ytd-feed-nudge-renderer[rounded-container],
 
         #home-page-skeleton .rich-thumbnail,
         /* Search box */
@@ -2491,7 +3105,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
         .iv-card.ytp-rounded-info,
 
         /* Gaming */
-        ytd-game-details-renderer[rounded] yt-img-shadow.ytd-game-details-renderer ytd-video-preview[rounded-container] #video-preview-container.ytd-video-preview,
+        ytd-game-details-renderer[rounded] yt-img-shadow.ytd-game-details-renderer,
+        ytd-video-preview[rounded-container] #video-preview-container.ytd-video-preview,
         ytd-video-preview[rounded-container] #player-container.ytd-video-preview,
         ytd-video-preview[rounded-container] #inline-preview-player.ytd-video-preview,
         ytd-game-details-renderer[rounded] yt-img-shadow.ytd-game-details-renderer,
@@ -2602,11 +3217,13 @@ Support me: https://ko-fi.com/sapondanaisriwan
             border-bottom-left-radius: borderRadius;
         }
 
-        #search-icon-legacy.ytd-searchbox {
+        #search-icon-legacy.ytd-searchbox,
+        button.ytSearchboxComponentSearchButton {
             border-radius: 0 borderRadius borderRadius 0 i;
         }
 
-        #container.ytd-searchbox {
+        #container.ytd-searchbox,
+        .ytSearchboxComponentInputBox {
             border-radius: borderRadius 0 0 borderRadius i;
         }
 
@@ -2628,6 +3245,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         .yt-spec-button-shape-next--size-m,
+        .ytSpecButtonShapeNextSizeM,
+        .ytSpecButtonShapeNextSizeS,
         /* Subscribe button in the end screen */
         .ytp-sb-subscribe,
         .ytp-sb-unsubscribe,
@@ -2669,12 +3288,14 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         /* Like button */
-        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-start {
+        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-start,
+        .ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextSegmentedStart {
             border-radius: buttonRadius 0 0 buttonRadius i;
         }
 
         /* Dislike button */
-        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-end {
+        .yt-spec-button-shape-next--size-m.yt-spec-button-shape-next--segmented-end,
+        .ytSpecButtonShapeNextSizeM.ytSpecButtonShapeNextSegmentedEnd {
             border-radius: 0 buttonRadius buttonRadius 0 i;
         }
     }
@@ -2733,10 +3354,17 @@ Support me: https://ko-fi.com/sapondanaisriwan
         background-color: t i;
     }
 
-    /* Change the liked comment to gray */
+    /* Change the liked comment vote count color */
     ytd-comment-action-buttons-renderer[system-icons][is-liked] #vote-count-left.ytd-comment-action-buttons-renderer,
-    ytd-comment-action-buttons-renderer[system-icons][is-liked] #vote-count-middle.ytd-comment-action-buttons-renderer {
-        color: var(--yt-spec-text-secondary);
+    ytd-comment-action-buttons-renderer[system-icons][is-liked] #vote-count-middle.ytd-comment-action-buttons-renderer,
+    ytd-comment-engagement-bar:has(#like-button button[aria-pressed="true"]) #vote-count-middle {
+        if (customAppearance=="Enabled" && likeDislike=="Navy-Blue") {
+            color: var(--color1) i;
+        } else if (customAppearance=="Enabled" && likeDislike=="Classic") {
+            color: var(--like-lime) i;
+        } else {
+            color: var(--yt-spec-text-secondary) i;
+        }
     }
 
     /* ----- Shorts ----- */
@@ -2820,14 +3448,15 @@ Support me: https://ko-fi.com/sapondanaisriwan
 
             yt-formatted-string {
                 display: flex;
-                align-item: center;
+                align-items: center;
                 font-family: "no-parens", "Roboto", sans-serif;
             }
         }   
     }
     
-    /* Remove thumbnail stack */
-    yt-collections-stack {
+    /* Remove thumbnail stack layers (keep Mix/playlist thumbnail visible) */
+    .ytCollectionsStackCollectionStack1,
+    .ytCollectionsStackCollectionStack2 {
         display: none;
     }
     
@@ -2926,12 +3555,14 @@ Support me: https://ko-fi.com/sapondanaisriwan
         font-weight: 400 i;
     }
     html:not([dark]) yt-flexible-actions-view-model {
-        .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+        .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             background-color: rgba(0,0,0,0.05) i;
         }
     }
     html[dark] yt-flexible-actions-view-model {
-        .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+        .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             background-color: rgba(255,255,255,0.05) i;
         }
     }
@@ -2994,21 +3625,42 @@ Support me: https://ko-fi.com/sapondanaisriwan
 
         #video-title.ytd-rich-grid-media {
             margin: 0 0 4px 0;
-            display: block;
-            margin: 0 0 4px 0;
             font-family: "Roboto", "Arial", sans-serif;
             font-size: 1.4rem;
             line-height: 2rem;
             font-weight: 500;
             overflow: hidden;
-            display: block;
             max-height: 4rem;
             -webkit-line-clamp: 2;
-            display: box;
             display: -webkit-box;
             -webkit-box-orient: vertical;
             text-overflow: ellipsis;
             white-space: normal;
+        }
+
+        /* 2025-2026 yt-lockup-view-model sidebar cards */
+        yt-lockup-view-model .ytLockupViewModelHost.ytLockupViewModelHorizontal.ytLockupViewModelCompact {
+            a.ytLockupViewModelContentImage {
+                width: 168px i;
+                min-width: 168px;
+                height: 94px;
+                margin-right: 8px;
+                flex: none;
+            }
+            a.ytLockupMetadataViewModelTitle,
+            .ytLockupMetadataViewModelTitle {
+                font-family: "Roboto", "Arial", sans-serif;
+                font-size: 1.4rem;
+                line-height: 2rem;
+                font-weight: 500;
+                margin: 0 0 4px 0;
+            }
+            .ytContentMetadataViewModelMetadataRow {
+                font-family: "Roboto", "Arial", sans-serif;
+                font-size: 1.2rem;
+                line-height: 1.8rem;
+                font-weight: 400;
+            }
         }
     }
     
@@ -3024,7 +3676,8 @@ Support me: https://ko-fi.com/sapondanaisriwan
             }
         }
 
-        ytd-reel-player-overlay-renderer[modern][vertical] #actions.ytd-reel-player-overlay-renderer {
+        ytd-reel-player-overlay-renderer[modern][vertical] #actions.ytd-reel-player-overlay-renderer,
+        reel-action-bar-view-model {
             path,
             span {
                 color: var(--yt-spec-grey-3);
@@ -3047,9 +3700,11 @@ Support me: https://ko-fi.com/sapondanaisriwan
             /* Home */
             "M12,4.33l7,6.12V20H15V14H9v6H5V10.45l7-6.12M12,3,4,10V21h6V15h4v6h6V10L12,3Z": "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8",
             "m12 4.44 7 6.09V20h-4v-6H9v6H5v-9.47l7-6.09m0-1.32-8 6.96V21h6v-6h4v6h6V10.08l-8-6.96z": "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8",
+            "m11.485 2.143-8 4.8-2 1.2a1 1 0 001.03 1.714L3 9.567V20a2 2 0 002 2h5v-8h4v8h5a2 2 0 002-2V9.567l.485.29a1 1 0 001.03-1.714l-2-1.2-8-4.8a1 1 0 00-1.03 0Z": "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8",
             /* Shorts */
             "M10 14.65v-5.3L15 12l-5 2.65zm7.77-4.33c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zm-.23 5.86l-8.5 4.5c-1.34.71-3.01.2-3.72-1.14-.71-1.34-.2-3.01 1.14-3.72l2.04-1.08v-1.21l-.69-.28-1.11-.46c-.99-.41-1.65-1.35-1.7-2.41-.05-1.06.52-2.06 1.46-2.56l8.5-4.5c1.34-.71 3.01-.2 3.72 1.14.71 1.34.2 3.01-1.14 3.72L15.5 9.26v1.21l1.8.74c.99.41 1.65 1.35 1.7 2.41.05 1.06-.52 2.06-1.46 2.56z": "M17.77 10.32c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z",
             "M10 14.65v-5.3L15 12l-5 2.65zm7.77-4.33-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zm-.23 5.86-8.5 4.5c-1.34.71-3.01.2-3.72-1.14-.71-1.34-.2-3.01 1.14-3.72l2.04-1.08v-1.21l-.69-.28-1.11-.46c-.99-.41-1.65-1.35-1.7-2.41-.05-1.06.52-2.06 1.46-2.56l8.5-4.5c1.34-.71 3.01-.2 3.72 1.14.71 1.34.2 3.01-1.14 3.72L15.5 9.26v1.21l1.8.74c.99.41 1.65 1.35 1.7 2.41.05 1.06-.52 2.06-1.46 2.56z":"M17.77 10.32c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z",
+            "m13.467 1.19-8 4.7a5 5 0 00-.255 8.46 5 5 0 005.32 8.462l8-4.7a5 5 0 00.258-8.462 5 5 0 001.641-6.464l-.12-.217a5 5 0 00-6.844-1.78m5.12 2.79a2.999 2.999 0 01-1.067 4.107l-1.327.78a1 1 0 00.096 1.775l.943.423a3 3 0 01.288 5.323l-8 4.7a3 3 0 01-3.039-5.173l1.327-.78a1 1 0 00-.097-1.775l-.942-.423a3 3 0 01-.288-5.323l8-4.7a3 3 0 014.106 1.066ZM15 12l-5-3v6l5-3Z":"M17.77 10.32c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z",
 
             "m9.8 9.8-3.83 8.23 8.23-3.83 3.83-8.23L9.8 9.8zm3.28 2.97c-.21.29-.51.48-.86.54-.07.01-.15.02-.22.02-.28 0-.54-.08-.77-.25-.29-.21-.48-.51-.54-.86-.06-.35.02-.71.23-.99.21-.29.51-.48.86-.54.35-.06.7.02.99.23.29.21.48.51.54.86.06.35-.02.7-.23.99zM12 3c4.96 0 9 4.04 9 9s-4.04 9-9 9-9-4.04-9-9 4.04-9 9-9m0-1C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z":"M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z",
             
@@ -3058,6 +3713,7 @@ Support me: https://ko-fi.com/sapondanaisriwan
             /* Subscriptions */
             "M10,18v-6l5,3L10,18z M17,3H7v1h10V3z M20,6H4v1h16V6z M22,9H2v12h20V9z M3,10h18v10H3V10z":"M18.7 8.7H5.3V7h13.4v1.7zm-1.7-5H7v1.6h10V3.7zm3.3 8.3v6.7c0 1-.7 1.6-1.6 1.6H5.3c-1 0-1.6-.7-1.6-1.6V12c0-1 .7-1.7 1.6-1.7h13.4c1 0 1.6.8 1.6 1.7zm-5 3.3l-5-2.7V18l5-2.7z",
             "M10 18v-6l5 3-5 3zm7-15H7v1h10V3zm3 3H4v1h16V6zm2 3H2v12h20V9zM3 10h18v10H3V10z":"M18.7 8.7H5.3V7h13.4v1.7zm-1.7-5H7v1.6h10V3.7zm3.3 8.3v6.7c0 1-.7 1.6-1.6 1.6H5.3c-1 0-1.6-.7-1.6-1.6V12c0-1 .7-1.7 1.6-1.7h13.4c1 0 1.6.8 1.6 1.7zm-5 3.3l-5-2.7V18l5-2.7z",
+            "M18 1H6a2 2 0 00-2 2h16a2 2 0 00-2-2Zm3 4H3a2 2 0 00-2 2v13a2 2 0 002 2h18a2 2 0 002-2V7a2 2 0 00-2-2ZM3 20V7h18v13H3Zm13-6.5L10 10v7l6-3.5Z":"M18.7 8.7H5.3V7h13.4v1.7zm-1.7-5H7v1.6h10V3.7zm3.3 8.3v6.7c0 1-.7 1.6-1.6 1.6H5.3c-1 0-1.6-.7-1.6-1.6V12c0-1 .7-1.7 1.6-1.7h13.4c1 0 1.6.8 1.6 1.7zm-5 3.3l-5-2.7V18l5-2.7z",
             /*  Library */
             "M11,7l6,3.5L11,14V7L11,7z M18,20H4V6H3v15h15V20z M21,18H6V3h15V18z M7,17h13V4H7V17z": "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z",
             "m11 7 6 3.5-6 3.5V7zm7 13H4V6H3v15h15v-1zm3-2H6V3h15v15zM7 17h13V4H7v13z":"M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z",
@@ -3086,7 +3742,6 @@ Support me: https://ko-fi.com/sapondanaisriwan
             "M10,12H8v2H6v-2H4v-2h2V8h2v2h2V12z M17,12.5c0-0.83-0.67-1.5-1.5-1.5S14,11.67,14,12.5c0,0.83,0.67,1.5,1.5,1.5 S17,13.33,17,12.5z M20,9.5C20,8.67,19.33,8,18.5,8S17,8.67,17,9.5c0,0.83,0.67,1.5,1.5,1.5S20,10.33,20,9.5z M16.97,5.15l-4.5,2.53 l-0.49,0.27l-0.49-0.27l-4.5-2.53L3,7.39v6.43l8.98,5.04l8.98-5.04V7.39L16.97,5.15 M16.97,4l4.99,2.8v7.6L11.98,20L2,14.4V6.8 L6.99,4l4.99,2.8L16.97,4L16.97,4z":"M22,13V8l-5-3l-5,3l0,0L7,5L2,8v5l10,6L22,13z M9,11H7v2H6v-2H4v-1h2V8h1v2h2V11z M15,13 c-0.55,0-1-0.45-1-1s0.45-1,1-1s1,0.45,1,1S15.55,13,15,13z M18,11c-0.55,0-1-0.45-1-1s0.45-1,1-1s1,0.45,1,1S18.55,11,18,11z",
             "M10 12H8v2H6v-2H4v-2h2V8h2v2h2v2zm7 .5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5.67 1.5 1.5 1.5 1.5-.67 1.5-1.5zm3-3c0-.83-.67-1.5-1.5-1.5S17 8.67 17 9.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5zm-3.03-4.35-4.5 2.53-.49.27-.49-.27-4.5-2.53L3 7.39v6.43l8.98 5.04 8.98-5.04V7.39l-3.99-2.24m0-1.15 4.99 2.8v7.6L11.98 20 2 14.4V6.8L6.99 4l4.99 2.8L16.97 4z":"M22,13V8l-5-3l-5,3l0,0L7,5L2,8v5l10,6L22,13z M9,11H7v2H6v-2H4v-1h2V8h1v2h2V11z M15,13 c-0.55,0-1-0.45-1-1s0.45-1,1-1s1,0.45,1,1S15.55,13,15,13z M18,11c-0.55,0-1-0.45-1-1s0.45-1,1-1s1,0.45,1,1S18.55,11,18,11z",
             /* News */
-            "M11,11v6H7v-6H11 M12,10H6v8h6V10L12,10z M3,3.03V21h14l4-4V3.03 M20,4v11.99L19.99,16H16v3.99L15.99,20H4V4H20z M18,8H6V6 h12V8z M18,15h-5v-2h5V15z M18,12h-5v-2h5V12z":"M11,11v6H7v-6H11 M12,10H6v8h6V10L12,10z M3,3.03V21h14l4-4V3.03 M20,4v11.99L19.99,16H16v3.99L15.99,20H4V4H20z M18,8H6V6 h12V8z M18,15h-5v-2h5V15z M18,12h-5v-2h5V12z",
             "M11 11v6H7v-6h4m1-1H6v8h6v-8zM3 3.03V21h14l4-4V3.03M20 4v11.99l-.01.01H16v3.99l-.01.01H4V4h16zm-2 4H6V6h12v2zm0 7h-5v-2h5v2zm0-3h-5v-2h5v2z":"M11,11v6H7v-6H11 M12,10H6v8h6V10L12,10z M3,3.03V21h14l4-4V3.03 M20,4v11.99L19.99,16H16v3.99L15.99,20H4V4H20z M18,8H6V6 h12V8z M18,15h-5v-2h5V15z M18,12h-5v-2h5V12z",
             /* Sport */
             "M18 5V2H6v3H3v6l3.23 1.61c.7 2.5 2.97 4.34 5.69 4.38L8 19v3h8v-3l-3.92-2.01c2.72-.04 4.99-1.88 5.69-4.38L21 11V5h-3zM6 11.38l-2-1V6h2v5.38zM15 21H9v-1.39l3-1.54 3 1.54V21zm2-10c0 2.76-2.24 5-5 5s-5-2.24-5-5V3h10v8zm3-.62-2 1V6h2v4.38z":"M6.85 7.76V6.18H1v2.88c0 2.35 1.9 4.26 4.26 4.26h1.59v-1.59H5.4a2.81 2.81 0 01-2.81-2.8V7.75h4.26zM17.15 7.76V6.18H23v2.88c0 2.35-1.9 4.26-4.26 4.26h-1.59v-1.59h1.45a2.81 2.81 0 002.81-2.8V7.75h-4.26z M12 17.29a6.87 6.87 0 01-6.87-6.87V3h13.74v7.42c0 3.8-3.07 6.87-6.87 6.87z M12 17.29V3h6.87v7.42c0 3.8-3.07 6.87-6.87 6.87zM12 17.29l4.13 2.38H7.88L12 17.3zM16.13 19.67H7.88v2.38h8.25v-2.38z",
@@ -3102,7 +3757,7 @@ Support me: https://ko-fi.com/sapondanaisriwan
             "M15.36 9.96c0 1.09-.67 1.67-1.31 2.24-.53.47-1.03.9-1.16 1.6l-.04.2H11.1l.03-.28c.14-1.17.8-1.76 1.47-2.27.52-.4 1.01-.77 1.01-1.49 0-.51-.23-.97-.63-1.29-.4-.31-.92-.42-1.42-.29-.59.15-1.05.67-1.19 1.34l-.05.28H8.57l.06-.42c.2-1.4 1.15-2.53 2.42-2.87 1.05-.29 2.14-.08 2.98.57.85.64 1.33 1.62 1.33 2.68zM12 18c.55 0 1-.45 1-1s-.45-1-1-1-1 .45-1 1 .45 1 1 1zm0-15c-4.96 0-9 4.04-9 9s4.04 9 9 9 9-4.04 9-9-4.04-9-9-9m0-1c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z":"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z",
             /* Send feedback */
             "M13,14h-2v-2h2V14z M13,5h-2v6h2V5z M19,3H5v16.59l3.29-3.29L8.59,16H9h10V3 M20,2v15H9l-5,5V2H20L20,2z":"M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z",
-            "M13 14h-2v-2h2v2zm0-9h-2v6h2V5zm6-2H5v16.59l3.29-3.29.3-.3H19V3m1-1v15H9l-5 5V2h16z":"M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4"
+            "M13 14h-2v-2h2v2zm0-9h-2v6h2V5zm6-2H5v16.59l3.29-3.29.3-.3H19V3m1-1v15H9l-5 5V2h16z":"M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4",
 
             /* Your videos */
             "M10,8l6,4l-6,4V8L10,8z M21,3v18H3V3H21z M20,4H4v16h16V4z":"M18.45,3.75H5.55a1.81,1.81,0,0,0-1.8,1.8v12.8a1.8,1.8,0,0,0,1.7,1.9h12.9a1.8,1.8,0,0,0,1.9-1.69v-13A1.8,1.8,0,0,0,18.45,3.75Zm-.1,14.6H5.55V5.55h12.8Zm-3.2-6.1-5,3.2V9.05Z",
@@ -3134,10 +3789,12 @@ Support me: https://ko-fi.com/sapondanaisriwan
             /* Hamburger */
             "M21 6H3V5h18v1zm0 5H3v1h18v-1zm0 6H3v1h18v-1z": "M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",
             "M21,6H3V5h18V6z M21,11H3v1h18V11z M21,17H3v1h18V17z": "M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",
+            "M20 5H4a1 1 0 000 2h16a1 1 0 100-2Zm0 6H4a1 1 0 000 2h16a1 1 0 000-2Zm0 6H4a1 1 0 000 2h16a1 1 0 000-2Z": "M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",
 
             /* Search Icon */
             "m20.87 20.17-5.59-5.59C16.35 13.35 17 11.75 17 10c0-3.87-3.13-7-7-7s-7 3.13-7 7 3.13 7 7 7c1.75 0 3.35-.65 4.58-1.71l5.59 5.59.7-.71zM10 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z": "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
             "M20.87,20.17l-5.59-5.59C16.35,13.35,17,11.75,17,10c0-3.87-3.13-7-7-7s-7,3.13-7,7s3.13,7,7,7c1.75,0,3.35-0.65,4.58-1.71 l5.59,5.59L20.87,20.17z M10,16c-3.31,0-6-2.69-6-6s2.69-6,6-6s6,2.69,6,6S13.31,16,10,16z": "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+            "M11 2a9 9 0 105.641 16.01.966.966 0 00.152.197l3.5 3.5a1 1 0 101.414-1.414l-3.5-3.5a1 1 0 00-.197-.153A8.96 8.96 0 0020 11a9 9 0 00-9-9Zm0 2a7 7 0 110 14 7 7 0 010-14Z": "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
 
             /* Create */
             "M14 13h-3v3H9v-3H6v-2h3V8h2v3h3v2zm3-7H3v12h14v-6.39l4 1.83V8.56l-4 1.83V6m1-1v3.83L22 7v8l-4-1.83V19H2V5h16z": "M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zM14 13h-3v3H9v-3H6v-2h3V8h2v3h3v2z",
@@ -3172,7 +3829,6 @@ Support me: https://ko-fi.com/sapondanaisriwan
             "M13.33 6c-1 2.42-2.22 4.65-3.57 6.52l2.98 2.94-.7.71-2.88-2.84c-.53.67-1.06 1.28-1.61 1.83l-3.19 3.19-.71-.71 3.19-3.19c.55-.55 1.08-1.16 1.6-1.83l-.16-.15c-1.11-1.09-1.97-2.44-2.49-3.9l.94-.34c.47 1.32 1.25 2.54 2.25 3.53l.05.05c1.2-1.68 2.29-3.66 3.2-5.81H2V5h6V3h1v2h7v1h-2.67zM22 21h-1l-1.49-4h-5.02L13 21h-1l4-11h2l4 11zm-2.86-5-1.86-5h-.56l-1.86 5h4.28z":"M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z",
             "M12.26,16.18l-2.93-2.87c-0.8,0.86-1.64,1.71-2.48,2.54L4.6,18.1L3.9,17.4l2.25-2.25c0.84-0.84,1.68-1.69,2.48-2.55 c-1.18-1.23-2.17-2.64-2.9-4.18L5.73,8.4h1.14c0.65,1.26,1.47,2.43,2.44,3.45c1.59-1.81,2.89-3.69,3.43-5.7H2.08v-1h6.65V3h1v2.15 h6.78v1h-2.73c-0.54,2.32-2.01,4.42-3.77,6.42l2.63,2.58C12.51,15.5,12.39,15.82,12.26,16.18z M21.51,21.01h-0.95l-1.12-3.04h-4.91 l-1.11,3.04h-0.96l4.09-10.81h0.87L21.51,21.01z M19.15,17.2l-2.17-5.89l-2.17,5.89H19.15z":"M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z",
             /* Restricted Mode */
-            "M12 20.95Q8.975 20.075 6.987 17.312Q5 14.55 5 11.1V5.7L12 3.075L19 5.7V11.35Q18.775 11.275 18.5 11.2Q18.225 11.125 18 11.075V6.375L12 4.15L6 6.375V11.1Q6 12.575 6.438 13.938Q6.875 15.3 7.625 16.438Q8.375 17.575 9.413 18.425Q10.45 19.275 11.625 19.725L11.675 19.7Q11.8 20 11.975 20.288Q12.15 20.575 12.375 20.825Q12.275 20.85 12.188 20.888Q12.1 20.925 12 20.95ZM17 17Q17.625 17 18.062 16.562Q18.5 16.125 18.5 15.5Q18.5 14.875 18.062 14.438Q17.625 14 17 14Q16.375 14 15.938 14.438Q15.5 14.875 15.5 15.5Q15.5 16.125 15.938 16.562Q16.375 17 17 17ZM17 20Q17.8 20 18.438 19.65Q19.075 19.3 19.5 18.7Q18.925 18.35 18.3 18.175Q17.675 18 17 18Q16.325 18 15.7 18.175Q15.075 18.35 14.5 18.7Q14.925 19.3 15.562 19.65Q16.2 20 17 20ZM17 21Q15.325 21 14.163 19.837Q13 18.675 13 17Q13 15.325 14.163 14.162Q15.325 13 17 13Q18.675 13 19.837 14.162Q21 15.325 21 17Q21 18.675 19.837 19.837Q18.675 21 17 21ZM12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Z":"M12 20.95Q8.975 20.075 6.987 17.312Q5 14.55 5 11.1V5.7L12 3.075L19 5.7V11.35Q18.775 11.275 18.5 11.2Q18.225 11.125 18 11.075V6.375L12 4.15L6 6.375V11.1Q6 12.575 6.438 13.938Q6.875 15.3 7.625 16.438Q8.375 17.575 9.413 18.425Q10.45 19.275 11.625 19.725L11.675 19.7Q11.8 20 11.975 20.288Q12.15 20.575 12.375 20.825Q12.275 20.85 12.188 20.888Q12.1 20.925 12 20.95ZM17 17Q17.625 17 18.062 16.562Q18.5 16.125 18.5 15.5Q18.5 14.875 18.062 14.438Q17.625 14 17 14Q16.375 14 15.938 14.438Q15.5 14.875 15.5 15.5Q15.5 16.125 15.938 16.562Q16.375 17 17 17ZM17 20Q17.8 20 18.438 19.65Q19.075 19.3 19.5 18.7Q18.925 18.35 18.3 18.175Q17.675 18 17 18Q16.325 18 15.7 18.175Q15.075 18.35 14.5 18.7Q14.925 19.3 15.562 19.65Q16.2 20 17 20ZM17 21Q15.325 21 14.163 19.837Q13 18.675 13 17Q13 15.325 14.163 14.162Q15.325 13 17 13Q18.675 13 19.837 14.162Q21 15.325 21 17Q21 18.675 19.837 19.837Q18.675 21 17 21ZM12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Q12 11.95 12 11.95Z",
             /* Location */
             "M11.99,1.98C6.46,1.98,1.98,6.47,1.98,12s4.48,10.02,10.01,10.02c5.54,0,10.03-4.49,10.03-10.02S17.53,1.98,11.99,1.98z M8.86,14.5c-0.16-0.82-0.25-1.65-0.25-2.5c0-0.87,0.09-1.72,0.26-2.55h6.27c0.17,0.83,0.26,1.68,0.26,2.55 c0,0.85-0.09,1.68-0.25,2.5H8.86z M14.89,15.5c-0.54,1.89-1.52,3.64-2.89,5.15c-1.37-1.5-2.35-3.25-2.89-5.15H14.89z M9.12,8.45 c0.54-1.87,1.52-3.61,2.88-5.1c1.36,1.49,2.34,3.22,2.88,5.1H9.12z M16.15,9.45h4.5c0.24,0.81,0.37,1.66,0.37,2.55 c0,0.87-0.13,1.71-0.36,2.5h-4.51c0.15-0.82,0.24-1.65,0.24-2.5C16.39,11.13,16.3,10.28,16.15,9.45z M20.29,8.45h-4.38 c-0.53-1.97-1.47-3.81-2.83-5.4C16.33,3.45,19.04,5.56,20.29,8.45z M10.92,3.05c-1.35,1.59-2.3,3.43-2.83,5.4H3.71 C4.95,5.55,7.67,3.44,10.92,3.05z M3.35,9.45h4.5C7.7,10.28,7.61,11.13,7.61,12c0,0.85,0.09,1.68,0.24,2.5H3.34 c-0.23-0.79-0.36-1.63-0.36-2.5C2.98,11.11,3.11,10.26,3.35,9.45z M3.69,15.5h4.39c0.52,1.99,1.48,3.85,2.84,5.45 C7.65,20.56,4.92,18.42,3.69,15.5z M13.09,20.95c1.36-1.6,2.32-3.46,2.84-5.45h4.39C19.08,18.42,16.35,20.55,13.09,20.95z":"M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z",
             /* Keyboard shortcut */
@@ -3196,23 +3852,30 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         watchPageIcons = {
-            /*Share */
+            /* Share */
             "M15 5.63 20.66 12 15 18.37V14h-1c-3.96 0-7.14 1-9.75 3.09 1.84-4.07 5.11-6.4 9.89-7.1l.86-.13V5.63M14 3v6C6.22 10.13 3.11 15.33 2 21c2.78-3.97 6.44-6 12-6v6l8-9-8-9z": "M14 9V3L22 12L14 21V15C8.44 15 4.78 17.03 2 21C3.11 15.33 6.22 10.13 14 9Z",
             "M15,5.63L20.66,12L15,18.37V15v-1h-1c-3.96,0-7.14,1-9.75,3.09c1.84-4.07,5.11-6.4,9.89-7.1L15,9.86V9V5.63 M14,3v6 C6.22,10.13,3.11,15.33,2,21c2.78-3.97,6.44-6,12-6v6l8-9L14,3L14,3z":"M14 9V3L22 12L14 21V15C8.44 15 4.78 17.03 2 21C3.11 15.33 6.22 10.13 14 9Z",
+            "M10 3.158V7.51c-5.428.223-8.27 3.75-8.875 11.199-.04.487-.07.975-.09 1.464l-.014.395c-.014.473.578.684.88.32.302-.368.61-.73.925-1.086l.244-.273c1.79-1.967 3-2.677 4.93-2.917a18.011 18.011 0 012-.112v4.346a1 1 0 001.646.763l9.805-8.297 1.55-1.31-1.55-1.31-9.805-8.297A1 1 0 0010 3.158Zm2 6.27v.002-4.116l7.904 6.688L12 18.689v-4.212l-2.023.024c-1.935.022-3.587.17-5.197 1.024a9 9 0 00-1.348.893c.355-1.947.916-3.39 1.63-4.425 1.062-1.541 2.607-2.385 5.02-2.485L12 9.428Z":"M14 9V3L22 12L14 21V15C8.44 15 4.78 17.03 2 21C3.11 15.33 6.22 10.13 14 9Z",
             /* Download */
             "M17 18V19H6V18H17ZM16.5 11.4L15.8 10.7L12 14.4V4H11V14.4L7.2 10.6L6.5 11.3L11.5 16.3L16.5 11.4Z":"M16 13h-3V3h-2v10H8l4 4 4-4zM4 19v2h16v-2H4z",
+            "M12 2a1 1 0 00-1 1v11.586l-4.293-4.293a1 1 0 10-1.414 1.414L12 18.414l6.707-6.707a1 1 0 10-1.414-1.414L13 14.586V3a1 1 0 00-1-1Zm7 18H5a1 1 0 000 2h14a1 1 0 000-2Z":"M16 13h-3V3h-2v10H8l4 4 4-4zM4 19v2h16v-2H4z",
             /* Save */
             "M22,13h-4v4h-2v-4h-4v-2h4V7h2v4h4V13z M14,7H2v1h12V7z M2,12h8v-1H2V12z M2,16h8v-1H2V16z":"M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z",
             "M22 13h-4v4h-2v-4h-4v-2h4V7h2v4h4v2zm-8-6H2v1h12V7zM2 12h8v-1H2v1zm0 4h8v-1H2v1z": "M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z",
+            "M19 2H5a2 2 0 00-2 2v16.887c0 1.266 1.382 2.048 2.469 1.399L12 18.366l6.531 3.919c1.087.652 2.469-.131 2.469-1.397V4a2 2 0 00-2-2ZM5 20.233V4h14v16.233l-6.485-3.89-.515-.309-.515.309L5 20.233Z":"M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z",
             /* Show translate */
             "M5,11h2v2H5V11z M15,15H5v2h10V15z M19,15h-2v2h2V15z M19,11H9v2h10V11z M22,6H2v14h20V6z M3,7h18v12H3V7z":"M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h4v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z",
             /* 3 dots vertical */
-            "M12,16.5c0.83,0,1.5,0.67,1.5,1.5s-0.67,1.5-1.5,1.5s-1.5-0.67-1.5-1.5S11.17,16.5,12,16.5z M10.5,12 c0,0.83,0.67,1.5,1.5,1.5s1.5-0.67,1.5-1.5s-0.67-1.5-1.5-1.5S10.5,11.17,10.5,12z M10.5,6c0,0.83,0.67,1.5,1.5,1.5 s1.5-0.67,1.5-1.5S12.83,4.5,12,4.5S10.5,5.17,10.5,6z": "M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+            "M12,16.5c0.83,0,1.5,0.67,1.5,1.5s-0.67,1.5-1.5,1.5s-1.5-0.67-1.5-1.5S11.17,16.5,12,16.5z M10.5,12 c0,0.83,0.67,1.5,1.5,1.5s1.5-0.67,1.5-1.5s-0.67-1.5-1.5-1.5S10.5,11.17,10.5,12z M10.5,6c0,0.83,0.67,1.5,1.5,1.5 s1.5-0.67,1.5-1.5S12.83,4.5,12,4.5S10.5,5.17,10.5,6z": "M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
             /* 3 dots horizontal */
             "M7.5,12c0,0.83-0.67,1.5-1.5,1.5S4.5,12.83,4.5,12s0.67-1.5,1.5-1.5S7.5,11.17,7.5,12z M12,10.5c-0.83,0-1.5,0.67-1.5,1.5 s0.67,1.5,1.5,1.5s1.5-0.67,1.5-1.5S12.83,10.5,12,10.5z M18,10.5c-0.83,0-1.5,0.67-1.5,1.5s0.67,1.5,1.5,1.5s1.5-0.67,1.5-1.5 S18.83,10.5,18,10.5z":"M3,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M10,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M17,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0",
             "M7.5 12c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5.67-1.5 1.5-1.5 1.5.67 1.5 1.5zm4.5-1.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm6 0c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z": "M7.5,12c0,0.83-0.67,1.5-1.5,1.5S4.5,12.83,4.5,12s0.67-1.5,1.5-1.5S7.5,11.17,7.5,12z M12,10.5c-0.83,0-1.5,0.67-1.5,1.5 s0.67,1.5,1.5,1.5s1.5-0.67,1.5-1.5S12.83,10.5,12,10.5z M18,10.5c-0.83,0-1.5,0.67-1.5,1.5s0.67,1.5,1.5,1.5s1.5-0.67,1.5-1.5 S18.83,10.5,18,10.5z",
+            "M6 10a2 2 0 100 4 2 2 0 000-4Zm6 0a2 2 0 100 4 2 2 0 000-4Zm6 0a2 2 0 100 4 2 2 0 000-4Z": "M3,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M10,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M17,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0",
             /* Dislike */
             "M17,4h-1H6.57C5.5,4,4.59,4.67,4.38,5.61l-1.34,6C2.77,12.85,3.82,14,5.23,14h4.23l-1.52,4.94C7.62,19.97,8.46,21,9.62,21 c0.58,0,1.14-0.24,1.52-0.65L17,14h4V4H17z M10.4,19.67C10.21,19.88,9.92,20,9.62,20c-0.26,0-0.5-0.11-0.63-0.3 c-0.07-0.1-0.15-0.26-0.09-0.47l1.52-4.94l0.4-1.29H9.46H5.23c-0.41,0-0.8-0.17-1.03-0.46c-0.12-0.15-0.25-0.4-0.18-0.72l1.34-6 C5.46,5.35,5.97,5,6.57,5H16v8.61L10.4,19.67z M20,13h-3V5h3V13z":"M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v1.91l.01.01L1 14c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z",
+            "m11.31 2 .392.007c1.824.06 3.61.534 5.223 1.388l.343.189.27.154c.264.152.56.24.863.26l.13.004H20.5a1.5 1.5 0 011.5 1.5V11.5a1.5 1.5 0 01-1.5 1.5h-1.79l-.158.013a1 1 0 00-.723.512l-.064.145-2.987 8.535a1 1 0 01-1.109.656l-1.04-.174a4 4 0 01-3.251-4.783L10 15H5.938a3.664 3.664 0 01-3.576-2.868A3.682 3.682 0 013 9.15l-.02-.088A3.816 3.816 0 014 5.5v-.043l.008-.227a2.86 2.86 0 01.136-.664l.107-.28A3.754 3.754 0 017.705 2h3.605ZM7.705 4c-.755 0-1.425.483-1.663 1.2l-.032.126a.818.818 0 00-.01.131v.872l-.587.586a1.816 1.816 0 00-.524 1.465l.038.23.02.087.21.9-.55.744a1.686 1.686 0 00-.321 1.18l.029.177c.17.76.844 1.302 1.623 1.302H10a2.002 2.002 0 011.956 2.419l-.623 2.904-.034.208a2.002 2.002 0 001.454 2.139l.206.045.21.035 2.708-7.741A3.001 3.001 0 0118.71 11H20V6.002h-1.47c-.696 0-1.38-.183-1.985-.528l-.27-.155-.285-.157A10.002 10.002 0 0011.31 4H7.705Z":"M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v1.91l.01.01L1 14c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z",
+            /* Like (2025-2026 Delhi watch & comments) */
+            "M9.221 1.795a1 1 0 011.109-.656l1.04.173a4 4 0 013.252 4.784L14 9h4.061a3.664 3.664 0 013.576 2.868A3.68 3.68 0 0121 14.85l.02.087A3.815 3.815 0 0120 18.5v.043l-.01.227a2.82 2.82 0 01-.135.663l-.106.282A3.754 3.754 0 0116.295 22h-3.606l-.392-.007a12.002 12.002 0 01-5.223-1.388l-.343-.189-.27-.154a2.005 2.005 0 00-.863-.26l-.13-.004H3.5a1.5 1.5 0 01-1.5-1.5V12.5A1.5 1.5 0 013.5 11h1.79l.157-.013a1 1 0 00.724-.512l.063-.145 2.987-8.535Zm-1.1 9.196A3 3 0 015.29 13H4v4.998h1.468a4 4 0 011.986.528l.27.155.285.157A10 10 0 0012.69 20h3.606c.754 0 1.424-.483 1.663-1.2l.03-.126a.819.819 0 00.012-.131v-.872l.587-.586c.388-.388.577-.927.523-1.465l-.038-.23-.02-.087-.21-.9.55-.744A1.663 1.663 0 0018.061 11H14a2.002 2.002 0 01-1.956-2.418l.623-2.904a2 2 0 00-1.626-2.392l-.21-.035-2.71 7.741Z":"M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z",
             /* Clip */
             "M8 7c0 .55-.45 1-1 1s-1-.45-1-1 .45-1 1-1 1 .45 1 1zm-1 9c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm3.79-7.77L21 18.44V20h-3.27l-5.76-5.76-1.27 1.27c.19.46.3.96.3 1.49 0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4c.42 0 .81.08 1.19.2l1.37-1.37-1.11-1.11C8 10.89 7.51 11 7 11c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4c0 .43-.09.84-.21 1.23zm-.71.71-.43-.44.19-.58c.11-.34.16-.64.16-.92 0-1.65-1.35-3-3-3S4 5.35 4 7s1.35 3 3 3c.36 0 .73-.07 1.09-.21l.61-.24.46.46 1.11 1.11.71.71-.71.71-1.37 1.37-.43.43-.58-.18C7.55 14.05 7.27 14 7 14c-1.65 0-3 1.35-3 3s1.35 3 3 3 3-1.35 3-3c0-.38-.07-.75-.22-1.12l-.25-.61.47-.47 1.27-1.27.71-.71.71.71L18.15 19H20v-.15l-9.92-9.91zM17.73 4H21v1.56l-5.52 5.52-2.41-2.41L17.73 4zm.42 1-3.67 3.67 1 1L20 5.15V5h-1.85z": "M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z",
             "M8,7c0,0.55-0.45,1-1,1S6,7.55,6,7c0-0.55,0.45-1,1-1S8,6.45,8,7z M7,16c-0.55,0-1,0.45-1,1c0,0.55,0.45,1,1,1s1-0.45,1-1 C8,16.45,7.55,16,7,16z M10.79,8.23L21,18.44V20h-3.27l-5.76-5.76l-1.27,1.27C10.89,15.97,11,16.47,11,17c0,2.21-1.79,4-4,4 c-2.21,0-4-1.79-4-4c0-2.21,1.79-4,4-4c0.42,0,0.81,0.08,1.19,0.2l1.37-1.37l-1.11-1.11C8,10.89,7.51,11,7,11c-2.21,0-4-1.79-4-4 c0-2.21,1.79-4,4-4c2.21,0,4,1.79,4,4C11,7.43,10.91,7.84,10.79,8.23z M10.08,8.94L9.65,8.5l0.19-0.58C9.95,7.58,10,7.28,10,7 c0-1.65-1.35-3-3-3S4,5.35,4,7c0,1.65,1.35,3,3,3c0.36,0,0.73-0.07,1.09-0.21L8.7,9.55l0.46,0.46l1.11,1.11l0.71,0.71l-0.71,0.71 L8.9,13.91l-0.43,0.43l-0.58-0.18C7.55,14.05,7.27,14,7,14c-1.65,0-3,1.35-3,3c0,1.65,1.35,3,3,3s3-1.35,3-3 c0-0.38-0.07-0.75-0.22-1.12l-0.25-0.61L10,14.8l1.27-1.27l0.71-0.71l0.71,0.71L18.15,19H20v-0.15L10.08,8.94z M17.73,4H21v1.56 l-5.52,5.52l-2.41-2.41L17.73,4z M18.15,5l-3.67,3.67l1,1L20,5.15V5H18.15z": "M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z",
@@ -3260,7 +3923,6 @@ Support me: https://ko-fi.com/sapondanaisriwan
             "M19.08,18H5.06l4.01-5.16l2.14,2.59l3.02-3.89L19.08,18z M11.26,17h5.82l-2.87-3.82L11.26,17z M7.1,17h4.11l-2.12-2.56 L7.1,17z M20,4v16H4V4H20 M21,3H3v18h18V3L21,3z":"M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
             "M14.04 13.61 16.86 17H11.5l.3-.4 2.24-2.99m-5.11 1.08 1.24 1.86.3.45H7.08l1.85-2.31M14 12l-3 4-2-3-4 5h14l-5-6zm6-8v16H4V4h16m1-1H3v18h18V3z":"M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
             /*Caption */
-            "M6 14v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1H9.5v-.5h-2v3h2V13H11v1c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1zm8 1h3c.55 0 1-.45 1-1v-1h-1.5v.5h-2v-3h2v.5H18v-1c0-.55-.45-1-1-1h-3c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1zm6-11H4v16h16V4m1-1v18H3V3.01C3 3 3 3 3.01 3H21z":"M6 14v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1H9.5v-.5h-2v3h2V13H11v1c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1zm8 1h3c.55 0 1-.45 1-1v-1h-1.5v.5h-2v-3h2v.5H18v-1c0-.55-.45-1-1-1h-3c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1zm6-11H4v16h16V4m1-1v18H3V3.01C3 3 3 3 3.01 3H21z",
             /* Public */
             "M12,2C6.48,2,2,6.48,2,12c0,5.52,4.48,10,10,10s10-4.48,10-10C22,6.48,17.52,2,12,2z M3,12c0-0.7,0.09-1.37,0.24-2.02 L8,14.71v0.79c0,1.76,1.31,3.22,3,3.46v1.98C6.51,20.44,3,16.62,3,12z M11.5,18C10.12,18,9,16.88,9,15.5v-1.21l-5.43-5.4 C4.84,5.46,8.13,3,12,3c1.05,0,2.06,0.19,3,0.53V5c0,0.55-0.45,1-1,1h-3v2c0,0.55-0.45,1-1,1H8v3h6c0.55,0,1,0.45,1,1v4h2 c0.55,0,1,0.45,1,1v0.69C16.41,20.12,14.31,21,12,21v-3H11.5z M18.97,17.69C18.82,16.73,18,16,17,16h-1v-3c0-1.1-0.9-2-2-2H9v-1h1 c1.1,0,2-0.9,2-2V7h2c1.1,0,2-0.9,2-2V3.95c2.96,1.48,5,4.53,5,8.05C21,14.16,20.24,16.14,18.97,17.69z":"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z",
             "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM3 12c0-.7.09-1.37.24-2.02L8 14.71v.79c0 1.76 1.31 3.22 3 3.46v1.98c-4.49-.5-8-4.32-8-8.94zm8.5 6C10.12 18 9 16.88 9 15.5v-1.21l-5.43-5.4C4.84 5.46 8.13 3 12 3c1.05 0 2.06.19 3 .53V5c0 .55-.45 1-1 1h-3v2c0 .55-.45 1-1 1H8v3h6c.55 0 1 .45 1 1v4h2c.55 0 1 .45 1 1v.69C16.41 20.12 14.31 21 12 21v-3h-.5zm7.47-.31C18.82 16.73 18 16 17 16h-1v-3c0-1.1-.9-2-2-2H9v-1h1c1.1 0 2-.9 2-2V7h2c1.1 0 2-.9 2-2V3.95c2.96 1.48 5 4.53 5 8.05 0 2.16-.76 4.14-2.03 5.69z":"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z",
@@ -3299,9 +3961,6 @@ Support me: https://ko-fi.com/sapondanaisriwan
             "M18.4 14.6 12 8.3l-6.4 6.3.8.8L12 9.7l5.6 5.7z":"M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z",
         }
 
-        arrowIconsNoColor = {
-        }
-        
         searchPageIcons = {
             "M15 17h6v1h-6v-1zm-4 0H3v1h8v2h1v-5h-1v2zm3-9h1V3h-1v2H3v1h11v2zm4-3v1h3V5h-3zM6 14h1V9H6v2H3v1h3v2zm4-2h11v-1H10v1z": "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"
         }
@@ -3320,7 +3979,7 @@ Support me: https://ko-fi.com/sapondanaisriwan
 
         playlistPageIconsNoColor = {
             /* Sort */
-            "M21,6H3V5h18V6z M15,11H3v1h12V11z M9,17H3v1h6V17z":"M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"
+            "M21,6H3V5h18V6z M15,11H3v1h12V11z M9,17H3v1h6V17z":"M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z",
             "M21 6H3V5h18v1zm-6 5H3v1h12v-1zm-6 6H3v1h6v-1z":"M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"
         }
         
@@ -3354,7 +4013,7 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
         
         svgPolygonArr = ("18.4,14.6 12,8.3 5.6,14.6 6.4,15.4 12,9.7 17.6,15.4 " "19.35,11.5 11.5,3.65 3.65,11.5 4.35,12.21 11,5.56 11,20 12,20 12,5.56 18.65,12.21 " "18.65,11.65 12,18.29 12,4 11,4 11,18.29 4.35,11.65 3.65,12.35 11.5,20.21 19.35,12.35 ")
-        iconArr = (navbarIconsClick subscriptionsPageIconsNoColors arrowIconsNoColor watchPageIconsNoColor playlistPageIconsNoColor livechatNoColor)
+        iconArr = (navbarIconsClick subscriptionsPageIconsNoColors watchPageIconsNoColor playlistPageIconsNoColor livechatNoColor)
         iconArrColor = (subscriptionsPageIcons playlistPageIcons searchPageIcons arrowIcons navbarIcons headerIcons historyPageIcon watchPageIcons flyoutMenuIcon livechatColor) 
         
         replaceStr(str) {
@@ -3362,20 +4021,20 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         changeColor(value) {
-            [points={s("%s", replaceStr(value))}] {
+            [points={s('"%s"', replaceStr(unquote(value)))}] {
                 color: var(--yt-spec-grey-3);
                 stroke: currentColor;
             }  
         }
 
         changePath(key, value) {
-            path[d={s("%s", replaceStr(key))}] {
+            path[d={s('"%s"', replaceStr(unquote(key)))}] {
                 d: path(s("%s", value));
             }
         }
 
         changePathColor(key, value) {
-            path[d={s("%s", replaceStr(key))}] {
+            path[d={s('"%s"', replaceStr(unquote(key)))}] {
                 d: path(s("%s", value));
                 color: var(--yt-spec-grey-3);
             }
@@ -3398,13 +4057,82 @@ Support me: https://ko-fi.com/sapondanaisriwan
         
         
         @css {
-            /* Like */
+            /* Watch Share (2025-2026 Delhi -> 2021 solid curved arrow) */
+            #actions path[d^="M10 3.158V7.51"] {
+                d: path("M14 9V3L22 12L14 21V15C8.44 15 4.78 17.03 2 21C3.11 15.33 6.22 10.13 14 9Z");
+                fill: #909090 !important;
+                stroke: none !important;
+            }
+
+            /* Watch Save (2025-2026 Delhi bookmark -> 2021 playlist-plus) */
+            #actions path[d^="M19 2H5a2 2 0 00-2 2v16.887"] {
+                d: path("M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z");
+                fill: #909090 !important;
+                stroke: none !important;
+            }
+
+            /* Watch Download (2025-2026 Delhi -> 2021 solid tray arrow) */
+            #actions path[d^="M12 2a1 1 0 00-1 1v11.586"] {
+                d: path("M16 13h-3V3h-2v10H8l4 4 4-4zM4 19v2h16v-2H4z");
+                fill: #909090 !important;
+                stroke: none !important;
+            }
+
+            /* Watch Ask sparkle -> match #909090 inactive color */
+            #actions path[d^="M12 2c.39 0 .71.303"] {
+                fill: #909090 !important;
+                stroke: none !important;
+            }
+
+            /* Watch More 3-dots horizontal -> classic #909090 */
+            #actions path[d^="M6 10a2 2 0 100 4"] {
+                d: path("M3,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M10,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M17,12a2,2 0 1,0 4,0a2,2 0 1,0 -4,0");
+                fill: #909090 !important;
+                stroke: none !important;
+            }
+
+            /* Watch Dislike (2025-2026 Delhi -> 2021 solid thumbs-down) */
+            dislike-button-view-model button:not([aria-pressed="true"]) svg path {
+                d: path("M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v1.91l.01.01L1 14c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z");
+                fill: #909090 !important;
+                stroke: none !important;
+            }
+
+            dislike-button-view-model button[aria-pressed="true"] svg path {
+                d: path("M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v1.91l.01.01L1 14c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z");
+            }
+
+            /* Comment Like (legacy) */
             ytd-comment-action-buttons-renderer [d="M18.77,11h-4.23l1.52-4.94C16.38,5.03,15.54,4,14.38,4c-0.58,0-1.14,0.24-1.52,0.65L7,11H3v10h4h1h9.43 c1.06,0,1.98-0.67,2.19-1.61l1.34-6C21.23,12.15,20.18,11,18.77,11z M7,20H4v-8h3V20z M19.98,13.17l-1.34,6 C18.54,19.65,18.03,20,17.43,20H8v-8.61l5.6-6.06C13.79,5.12,14.08,5,14.38,5c0.26,0,0.5,0.11,0.63,0.3 c0.07,0.1,0.15,0.26,0.09,0.47l-1.52,4.94L13.18,12h1.35h4.23c0.41,0,0.8,0.17,1.03,0.46C19.92,12.61,20.05,12.86,19.98,13.17z"] {
                 color: var(--yt-spec-grey-3);
                 d: path("M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z");
             }
 
-            /* Liked */
+            /* Comment Like (2025-2026 Delhi, scaled cleanly for 18x18 viewBox) */
+            ytd-comment-engagement-bar #like-button button svg[viewBox="0 0 18 18"] path {
+                d: path("M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z");
+                transform: scale(0.75);
+                transform-origin: 0 0;
+            }
+
+            ytd-comment-engagement-bar #like-button button:not([aria-pressed="true"]) svg[viewBox="0 0 18 18"] path {
+                fill: #909090;
+                stroke: none;
+            }
+
+            /* Comment Dislike (2025-2026 Delhi, scaled cleanly for 18x18 viewBox) */
+            ytd-comment-engagement-bar #dislike-button button svg[viewBox="0 0 18 18"] path {
+                d: path("M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v1.91l.01.01L1 14c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z");
+                transform: scale(0.75);
+                transform-origin: 0 0;
+            }
+
+            ytd-comment-engagement-bar #dislike-button button:not([aria-pressed="true"]) svg[viewBox="0 0 18 18"] path {
+                fill: #909090;
+                stroke: none;
+            }
+
+            /* Comment Liked (legacy) */
             ytd-comment-action-buttons-renderer [d="M3,11h3v10H3V11z M18.77,11h-4.23l1.52-4.94C16.38,5.03,15.54,4,14.38,4c-0.58,0-1.14,0.24-1.52,0.65L7,11v10h10.43 c1.06,0,1.98-0.67,2.19-1.61l1.34-6C21.23,12.15,20.18,11,18.77,11z"] {
                 d: path("M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z");
             }
@@ -3436,21 +4164,73 @@ Support me: https://ko-fi.com/sapondanaisriwan
         }
 
         /* Comment with number */
-        #reply-button-end > ytd-button-renderer > yt-button-shape > a > div.yt-spec-button-shape-next__icon > yt-icon {
+        #reply-button-end > ytd-button-renderer > yt-button-shape > a > div.yt-spec-button-shape-next__icon > yt-icon,
+        #reply-button-end > ytd-button-renderer > yt-button-shape > button > div.ytSpecButtonShapeNextIcon > yt-icon {
             filter: brightness(0) saturate(100%) invert(73%) sepia(0%) saturate(291%) hue-rotate(170deg) brightness(79%) contrast(90%);
             content: var(--comment-img);
         }
 
-        /* Pin (Need to be fixed) */
-        ytd-pinned-comment-badge-renderer.ytd-comment-renderer > yt-icon {
+        /* Pin (legacy & 2025-2026 ytd-comment-view-model) */
+        ytd-pinned-comment-badge-renderer.ytd-comment-renderer > yt-icon,
+        ytd-pinned-comment-badge-renderer.ytd-comment-view-model > yt-icon {
             content: var(--pin-comment-img);
         }
 
-        /* Like Icon */
+        /* Like Icon (classic 2021 solid thumbs-up replacing Lottie animation) */
         ytd-segmented-like-dislike-button-renderer #segmented-like-button yt-icon {
             content: var(--like-img);
-            /* Adjusts the contrast of the input image */
             filter: brightness(0) saturate(100%) invert(62%) sepia(0%) saturate(0%) hue-rotate(328deg) brightness(92%) contrast(89%);
+        }
+
+        like-button-view-model button lottie-component {
+            display: none i;
+        }
+
+        like-button-view-model button .ytSpecButtonShapeNextIcon,
+        like-button-view-model button .yt-spec-button-shape-next__icon {
+            display: flex i;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 24px i;
+            width: 24px i;
+            min-width: 24px i;
+            height: 24px i;
+            margin: 0 6px 0 0 i;
+            overflow: visible i;
+            position: relative;
+
+            &::before {
+                content: "" i;
+                display: block i;
+                width: 24px i;
+                height: 24px i;
+                flex: 0 0 24px i;
+                background-color: #909090 i;
+                -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 21h4V9H1v12z'/%3E%3Cpath d='M23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z'/%3E%3C/svg%3E") no-repeat center / 20px 20px i;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 21h4V9H1v12z'/%3E%3Cpath d='M23 10c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1.91l-.01-.01L23 10z'/%3E%3C/svg%3E") no-repeat center / 20px 20px i;
+            }
+        }
+
+        like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon::before,
+        like-button-view-model button[aria-pressed="true"] .yt-spec-button-shape-next__icon::before {
+            if (customAppearance=="Enabled" && likeDislike=="Navy-Blue") {
+                background-color: #065fd4 i;
+            } else if (customAppearance=="Enabled" && likeDislike=="Classic") {
+                background-color: var(--like-lime) i;
+            } else {
+                background-color: #030303 i;
+            }
+        }
+
+        html[dark] like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextIcon::before,
+        html[dark] like-button-view-model button[aria-pressed="true"] .yt-spec-button-shape-next__icon::before {
+            if (customAppearance=="Enabled" && likeDislike=="Navy-Blue") {
+                background-color: var(--color1) i;
+            } else if (customAppearance=="Enabled" && likeDislike=="Classic") {
+                background-color: var(--like-lime) i;
+            } else {
+                background-color: #fff i;
+            }
         }
 
         html[dark] ytd-segmented-like-dislike-button-renderer #segmented-like-button button[aria-pressed="true"] yt-icon {
@@ -3461,15 +4241,43 @@ Support me: https://ko-fi.com/sapondanaisriwan
             filter: invert(0);
         }
 
-        #flexible-item-buttons span,
-        #top-level-buttons-computed span,
-        yt-animated-rolling-number {
+        #flexible-item-buttons button:not([aria-pressed="true"]) span,
+        #top-level-buttons-computed button:not([aria-pressed="true"]) span,
+        #actions button:not([aria-pressed="true"]) yt-animated-rolling-number,
+        #actions like-button-view-model button:not([aria-pressed="true"]) span,
+        #actions like-button-view-model button:not([aria-pressed="true"]) div {
             color: #909090 i;
+        }
+
+        #actions like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextButtonTextContent,
+        #actions like-button-view-model button[aria-pressed="true"] yt-animated-rolling-number,
+        #actions like-button-view-model button[aria-pressed="true"] span,
+        #actions like-button-view-model button[aria-pressed="true"] div {
+            if (customAppearance=="Enabled" && likeDislike=="Navy-Blue") {
+                color: #065fd4 i;
+            } else if (customAppearance=="Enabled" && likeDislike=="Classic") {
+                color: var(--like-lime) i;
+            } else {
+                color: #030303 i;
+            }
+        }
+
+        html[dark] #actions like-button-view-model button[aria-pressed="true"] .ytSpecButtonShapeNextButtonTextContent,
+        html[dark] #actions like-button-view-model button[aria-pressed="true"] yt-animated-rolling-number,
+        html[dark] #actions like-button-view-model button[aria-pressed="true"] span,
+        html[dark] #actions like-button-view-model button[aria-pressed="true"] div {
+            if (customAppearance=="Enabled" && likeDislike=="Navy-Blue") {
+                color: var(--color1) i;
+            } else if (customAppearance=="Enabled" && likeDislike=="Classic") {
+                color: var(--like-lime) i;
+            } else {
+                color: #fff i;
+            }
         }
     }
 }
 
-@-moz-document regexp("^(?:https?:\/\/)?(?:www\.)?(?:youtube\.com)\/@.*/search(.*)?") {
+@-moz-document regexp("^https?:\\/\\/(?:www\\.)?youtube\\.com\\/(?:@[^/?#]+|channel\\/[^/?#]+|c\\/[^/?#]+|user\\/[^/?#]+)\\/search(?:[/?#].*)?$") {
     if (customMoreVideos=="Enabled" && channelPage=="Enabled" && channelSearchResults) {
         ytd-section-list-renderer.ytd-two-column-browse-results-renderer[page-subtype="channels"] #contents.ytd-section-list-renderer {
             display: grid;

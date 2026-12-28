@@ -5,10 +5,11 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.2
 @license        MIT
 @preprocessor   stylus
 
+@var range buttonRadius                "⚙️ Buttons Radius" [2, 0, 18, 1, 'px']
 ==/UserStyle== */
 @-moz-document domain("youtube.com") {
     /* Variables */
@@ -17,40 +18,81 @@
 
     /* ----- Subscribe Button ----- */
     Subscribe() {
-        color: var(--yt-spec-static-brand-white) i;
-        background-color: var(--yt-spec-brand-button-background) i;
+        color: #fff i;
+        background-color: #c00 i;
+        background-image: none i;
+        backdrop-filter: none i;
+        -webkit-backdrop-filter: none i;
         border-radius: buttonRadius i;
+        min-width: fit-content i;
+        padding: 0 16px i;
+        width: auto i;
     }
 
     Unsubscribe() {
-        color: var(--yt-spec-text-secondary) i;
-        background-color: var(--yt-spec-badge-chip-background) i;
+        color: var(--yt-spec-text-secondary, #aaa) i;
+        background-color: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1)) i;
+        background-image: none i;
+        backdrop-filter: none i;
+        -webkit-backdrop-filter: none i;
         border-radius: buttonRadius i;
+    }
+
+    /* Remove 2025-2026 animated gradient/Lottie overlay & mask on Subscribe button */
+    ytd-subscribe-button-renderer,
+    yt-subscribe-button-view-model {
+        yt-smartimation,
+        .ytSmartImationsHost {
+            mask-image: none i;
+            -webkit-mask-image: none i;
+        }
+        .ytAnimatedActionContentWithBackground {
+            background: none i;
+            background-image: none i;
+        }
+        .ytAnimatedActionLottie {
+            display: none i;
+        }
+        yt-button-shape#subscribe-button-shape > button.ytSpecButtonShapeNextFilled,
+        button.ytSpecButtonShapeNextFilled.ytSpecButtonShapeNextMono {
+            Subscribe();
+        }
     }
 
     yt-button-shape.ytd-subscribe-button-renderer[hidden] {
         display: block i;
-        > .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        > .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+        > .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             Unsubscribe();
         }
     }
 
     yt-button-shape.ytd-subscribe-button-renderer:not([hidden]) {
         .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--filled,
+        .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled,
 
         /* Fix for Shorts */
-        .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--filled {
+        .yt-spec-button-shape-next--overlay.yt-spec-button-shape-next--filled,
+        .ytSpecButtonShapeNextOverlay.ytSpecButtonShapeNextFilled {
             Subscribe();
         }
     }
 
+    /* 2025-2026 Shorts watch page (ytd-reel-video-renderer-cow) */
+    ytd-reel-video-renderer-cow #subscribe-button button.ytSpecButtonShapeNextFilled,
+    yt-reel-metapanel-view-model button.ytSpecButtonShapeNextFilled.ytSpecButtonShapeNextMono {
+        Subscribe();
+    }
+
     /* Subscribe button on Channel pages tap */
     ytd-subscribe-button-renderer[button-style=COMPACT_GRAY] {
-        yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+        yt-button-shape.ytd-subscribe-button-renderer .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             Subscribe();
         }
 
-        &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal {
+        &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .yt-spec-button-shape-next--mono.yt-spec-button-shape-next--tonal,
+        &:not(:has(#notification-preference-toggle-button[hidden])) yt-button-shape.ytd-subscribe-button-renderer .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextTonal {
             Unsubscribe();
         }
     }
@@ -58,14 +100,17 @@
     /* Revert notification button */
     #notification-preference-button > ytd-subscription-notification-toggle-button-renderer-next > yt-button-shape > button {
         /* Removes background color around bell icon */
-        &.yt-spec-button-shape-next.yt-spec-button-shape-next--tonal {
+        &.yt-spec-button-shape-next.yt-spec-button-shape-next--tonal,
+        &.ytSpecButtonShapeNextHost.ytSpecButtonShapeNextTonal {
             background-color: t i;
         }
 
         /* Removes down arrow and "Subscribed"*/
         > div {
             &.cbox.yt-spec-button-shape-next--button-text-content,
-            &.yt-spec-button-shape-next__secondary-icon {
+            &.yt-spec-button-shape-next__secondary-icon,
+            &[class*="ButtonTextContent"],
+            &[class*="SecondaryIcon"] {
                 display: none;
             }
         }

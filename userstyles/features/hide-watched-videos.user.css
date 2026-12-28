@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.4
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 @var range watchPercentage              "⚙️ Percentage" [100, 10, 100, 10]
@@ -13,14 +13,15 @@
 @-moz-document domain("youtube.com") {
     /* Variables */
     i=!important;
-    t=!transparent;    
+    t=transparent;    
     
     ytd-video-renderer,
     ytd-rich-item-renderer,
     ytd-grid-video-renderer,
-    ytd-compact-video-renderer {
+    ytd-compact-video-renderer,
+    yt-lockup-view-model {
         for num in (watchPercentage..100) {
-            &:not(is-history):has(#dismissible > ytd-thumbnail> a > #overlays > ytd-thumbnail-overlay-resume-playback-renderer > #progress.ytd-thumbnail-overlay-resume-playback-renderer[style$={s("'%s%;'", num)}]) {
+            &:not([is-history]):has(#dismissible > ytd-thumbnail > a > #overlays > ytd-thumbnail-overlay-resume-playback-renderer > #progress.ytd-thumbnail-overlay-resume-playback-renderer[style$={s("'%s%;'", num)}]) {
                 display: none i if num >= watchPercentage;
             }
         }

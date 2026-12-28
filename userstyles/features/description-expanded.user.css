@@ -5,14 +5,22 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 ==/UserStyle== */
 @-moz-document domain("youtube.com") {
-    /* Vairables */
+    /* Variables */
     i=!important;
 
+    /* 2025-2026 ytd-watch-metadata #description-inline-expander (unclip #snippet; #expanded is empty until clicked) */
+    #description-inline-expander #snippet {
+        max-height: none i;
+        -webkit-mask-image: none i;
+        mask-image: none i;
+    }
+
+    /* Legacy fallback */
     #meta-contents[hidden] ytd-expander.ytd-video-secondary-info-renderer[collapsed] {
         --ytd-expander-collapsed-height: 100% i;
     }

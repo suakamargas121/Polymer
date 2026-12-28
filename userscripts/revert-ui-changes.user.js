@@ -3,9 +3,9 @@
 // @namespace      https://github.com/sapondanaisriwan/AdashimaaTube
 // @match          https://www.youtube.com/*
 // @grant          none
-// @version        1.0.1
+// @version        1.1.0
 // @author         sapondanaisriwan
-// @description    Revert the new ui changes.
+// @description    Legacy EXPERIMENT_FLAGS override for reverting older YouTube UI changes.
 // @license        MIT
 // @icon           https://i.imgur.com/I9uDrsq.png
 // @run-at         document-start
@@ -28,7 +28,9 @@ Support me: https://ko-fi.com/sapondanaisriwan
 // Enable strict mode to catch common coding mistakes
 "use strict";
 
-// Define the flags to assign to the EXPERIMENT_FLAGS object
+// Legacy YouTube EXPERIMENT_FLAGS overrides.
+// Note: These keys are unverified against current (2026) YouTube EXPERIMENT_FLAGS
+// because signed-in experiment configs vary per account/rollout.
 const flagsToAssign = {
   kevlar_watch_grid: false,
   kevlar_watch_grid_hide_chips: false,
@@ -53,16 +55,40 @@ const flagsToAssign = {
 };
 
 const updateFlags = () => {
-  // Check if the EXPERIMENT_FLAGS object exists in the window.yt.config_ property chain
   const expFlags = window?.yt?.config_?.EXPERIMENT_FLAGS;
+  if (!expFlags) return false;
 
-  // If EXPERIMENT_FLAGS is not found, exit the function
-  if (!expFlags) return;
-
-  // Assign the defined flags to the EXPERIMENT_FLAGS object
   Object.assign(expFlags, flagsToAssign);
+  return true;
 };
 
-// Create a MutationObserver that calls the updateFlags function when changes occur in the document's subtree
-const mutationObserver = new MutationObserver(updateFlags);
-mutationObserver.observe(document, { subtree: true, childList: true });
+let mutationObserver = null;
+let stopTimer = null;
+
+const stopObserving = () => {
+  if (mutationObserver) {
+    mutationObserver.disconnect();
+    mutationObserver = null;
+  }
+  if (stopTimer) {
+    clearTimeout(stopTimer);
+    stopTimer = null;
+  }
+};
+
+// Apply immediately if yt.config_ is already initialized; otherwise watch briefly
+// during startup and disconnect once applied (or after a timeout) to avoid CPU churn.
+if (!updateFlags()) {
+  mutationObserver = new MutationObserver(() => {
+    if (updateFlags()) stopObserving();
+  });
+  mutationObserver.observe(document, { subtree: true, childList: true });
+  window.addEventListener("load", () => {
+    updateFlags();
+    stopObserving();
+  }, { once: true });
+  stopTimer = setTimeout(stopObserving, 15000);
+}
+
+// Re-apply once per SPA page data refresh if EXPERIMENT_FLAGS is replaced.
+document.addEventListener("yt-page-data-updated", updateFlags);

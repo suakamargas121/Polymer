@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 
@@ -14,7 +14,7 @@
 @-moz-document domain("youtube.com") {
     /* Variables */
     i=!important;
-    t=!transparent;
+    t=transparent;
 
     /* 🎦 Display Full Title For Videos */
     if displayFullTitle {
@@ -39,6 +39,16 @@
                 max-height: unset i;
                 -webkit-line-clamp: unset i;
             }
+        }
+
+        /* 2025-2026 yt-lockup-view-model & Shorts titles */
+        h3.ytLockupMetadataViewModelHeadingReset,
+        a.ytLockupMetadataViewModelTitle,
+        h3.shortsLockupViewModelHostMetadataTitle,
+        a.shortsLockupViewModelHostOutsideMetadataEndpoint {
+            max-height: unset i;
+            -webkit-line-clamp: unset i;
+            display: block i;
         }
     }
 }

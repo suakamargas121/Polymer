@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 ==/UserStyle== */
@@ -28,6 +28,12 @@
 
         ytd-rich-grid-slim-media[is-short] ytd-thumbnail.ytd-rich-grid-slim-media:before {
             padding-top: 52.25%;
+        }
+
+        /* 2025-2026 Shorts ViewModel aspect ratio */
+        grid-shelf-view-model .ytThumbnailViewModelAspectRatio2By3,
+        ytm-shorts-lockup-view-model .ytThumbnailViewModelAspectRatio2By3 {
+            aspect-ratio: 16 / 9 i;
         }
 
         #rich-shelf-header.ytd-rich-shelf-renderer,

@@ -5,7 +5,7 @@
 @namespace      https://userstyles.world/user/sapondanaisriwan
 @homepageURL    https://github.com/sapondanaisriwan/AdashimaaTube
 @supportURL     https://github.com/sapondanaisriwan/AdashimaaTube/issues
-@version        1.0.0
+@version        2.0.0
 @license        MIT
 @preprocessor   stylus
 
@@ -30,12 +30,12 @@
 @-moz-document domain("youtube.com") {
     /* Variables */
     i=!important;
-    t=!transparent;
+    t=transparent;
 
     /* ⚒️ Custom Video Details */
     if (customVideoPage=="Enabled") {
 
-        ytd-watch-flexy[cinematics-enabled] #secondary.ytd-watch-flexy {
+        ytd-watch-flexy #secondary.ytd-watch-flexy {
             display: none if hideRightSideVideos;
         }
 
@@ -53,19 +53,35 @@
 
         /* ❌ Remove Taps */
         #header ytd-feed-filter-chip-bar-renderer,
-        ytd-watch-next-secondary-results-renderer yt-related-chip-cloud-renderer {
+        #header chip-bar-view-model,
+        ytd-rich-grid-renderer > #header chip-bar-view-model,
+        ytd-watch-next-secondary-results-renderer yt-related-chip-cloud-renderer,
+        ytd-watch-next-secondary-results-renderer chip-bar-view-model {
             display: none if hideTaps;
         }
 
         /*  ⬇️ Hide Download Button */
-        ytd-download-button-renderer {
-            display: none if downloadBtn;
+        if (downloadBtn) {
+            ytd-download-button-renderer {
+                display: none;
+            }
+            @css {
+                #flexible-item-buttons yt-button-view-model:has(path[d^="M12 2a1 1 0 00-1 1v11.586"]) {
+                    display: none;
+                }
+            }
         }
 
         /*  ➡️ Hide Share Button */
         if (shareBtn) {
-            #top-level-buttons-computed > ytd-button-renderer > yt-button-shape > button {
-                display: none;
+            @css {
+                #top-level-buttons-computed button-view-model:has(path[d^="M10 3.158V7.51"]),
+                #top-level-buttons-computed > ytd-button-renderer:has(path[d^="M15,5.63L20.66,12"]),
+                #top-level-buttons-computed > ytd-button-renderer:has(path[d^="M15 5.63 20.66 12"]),
+                #top-level-buttons-computed > ytd-button-renderer > yt-button-shape > button:has(path[d^="M15,5.63L20.66,12"]),
+                #top-level-buttons-computed > ytd-button-renderer > yt-button-shape > button:has(path[d^="M15 5.63 20.66 12"]) {
+                    display: none;
+                }
             }
         }
 
@@ -74,7 +90,9 @@
             display: none if commentSection;
         }
 
-        #flexible-item-buttons > ytd-button-renderer > yt-button-shape {
+        #flexible-item-buttons > ytd-button-renderer > yt-button-shape,
+        #flexible-item-buttons yt-button-view-model,
+        #flexible-item-buttons button-view-model {
 
             /* Support all language except the browser that does not support :has */
             /* 🙏 Hide Thanks Button */
@@ -87,9 +105,19 @@
                 display: none if clipBtn;
             }
 
-            /* 💾 Hide Save Button */
+            /* 💾 Hide Save Button (legacy) */
             &:has(path[d="M22\,13h-4v4h-2v-4h-4v-2h4V7h2v4h4V13z M14\,7H2v1h12V7z M2\,12h8v-1H2V12z M2\,16h8v-1H2V16z"]) {
                 display: none if saveBtn;
+            }
+        }
+
+        /* 💾 Hide Save Button (2025-2026 Delhi bookmark icon) */
+        if (saveBtn) {
+            @css {
+                #flexible-item-buttons yt-button-view-model:has(path[d^="M19 2H5a2 2 0 00-2 2v16.887"]),
+                #flexible-item-buttons button-view-model:has(path[d^="M19 2H5a2 2 0 00-2 2v16.887"]) {
+                    display: none;
+                }
             }
         }
 
@@ -97,8 +125,10 @@
         if (textBtn) {
             /* Removes text on all buttons except for like/dislike buttons */
             #top-level-buttons-computed > ytd-button-renderer,
+            #top-level-buttons-computed > button-view-model,
             #flexible-item-buttons {
-                \yt-button-shape > button span {
+                \yt-button-shape > button span,
+                \button.ytSpecButtonShapeNextHost > div[class*="ButtonTextContent"] {
                     display: none;
                 }
             }
@@ -111,7 +141,8 @@
                 }
             }
 
-            #flexible-item-buttons yt-button-shape button {
+            #flexible-item-buttons yt-button-shape button,
+            #flexible-item-buttons button.ytSpecButtonShapeNextHost {
                 padding-left: 8px;
             }
         }

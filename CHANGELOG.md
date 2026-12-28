@@ -1,5 +1,88 @@
 ## Changelog
 
+### Polymer Extension v1.2.10 (with Userstyle v3.4.7)
+- **Project rebranded to Polymer** (`manifest.json`, `AdashimaaTube.user.css` `@name Polymer`, `@namespace polymer-yt`).
+- **Extension load order & overrides (`v1.2.7`–`v1.2.10`)**:
+  - `manifest.json` loads only `styles/critical.css` statically at `document_start`; `scripts/content.js` injects `styles/compiled-2021.css` first and `styles/ext-overrides.css` strictly last so overrides always win the cascade.
+  - Global `YouTube Sans` / `YouTube Sans Dark` `@font-face` redirect to `Roboto`/`Arial` (`ytSansLeaks: 0`).
+  - Sharp `0px` corners on expanded description music cards, Miniplayer, Playlist/Queue panels, and Shorts player + comments panel (`#anchored-panel` / `ytd-engagement-panel-section-list-renderer`), keeping circular avatars and `2px` `SUBSCRIBE` radius.
+  - Fixed Watch & Comment `Dislike` active colors (`#3ea6ff` dark / `#065fd4` light) and classic `#909090` `#actions` icons (including JS-swapped `...` More icon).
+  - Fixed double-ring ghost border on filter chips (outer wrapper cleared, `16px` pill on inner button only).
+  - Restored Shorts UI: `#c00` `SUBSCRIBE` button, uniform `#f1f1f1` action bar, aligned `Like` icon, hidden AI sparkle button, visible mini-guide Shorts icon.
+  - Restyled Channel page `JOIN` / `GABUNG` button to classic 2021 outlined blue (`#3ea6ff`, `2px` radius).
+- **Lightweight / bloat removal (`v1.2.0`–`v1.2.5`)**:
+  - Added `rules/bloat-block.json` (8 DNR rules blocking YouTube telemetry/logging/Lottie assets) and `scripts/early-inject.js` (`MAIN` world `ytcfg` flags disabling Ambient Mode, inline hover playback, Playables, Delhi frosted controls, and debug logging).
+  - Added `lightweightMode` toggle in the popup.
+  - Throttled `MutationObserver` icon scans to `200ms` and scoped `swapIcons()` to `/watch` and `/shorts/*`.
+- **Pre-publish cleanup**:
+  - Removed auto-generated `extension/adashimaatube-ext/_metadata/` and unreferenced hand-ported CSS files (`controls.css`, `layout.css`, `player.css`).
+  - Updated `.gitignore` to track `extension/` while ignoring `extension/adashimaatube-ext/_metadata/`.
+
+### v3.4.6
+- **Fixed blank thumbnail slots leaving holes in the Home grid**: expanded the Home ad/blank slot rule to hide `ytd-rich-item-renderer` with `display: none !important` whenever it is empty (`:empty`, `> #content:empty`) or contains any descendant ad renderer (`ytd-ad-slot-renderer`, `ytd-in-feed-ad-layout-renderer`, `ytd-display-ad-renderer`, `ytd-promoted-sparkles-web-renderer`, `ytd-ad-inline-playback-meta-block`). Also recompiled `extension/adashimaatube-ext/styles/compiled-2021.css` from `v3.4.6`.
+
+### v3.4.5
+- **Fixed subscribed button + bell stacking vertically**: replaced `display: block` with `display: inline-flex` on `yt-button-shape.ytd-subscribe-button-renderer[hidden]/[invisible]`, aligned `#notification-preference-button` inline (`margin-left: 8px`), and added flex-row alignment for 2025–2026 camelCase `.ytSmartImationsContent` / `.ytAnimatedActionContent*` wrappers.
+- **Restored 2021 `JOIN` / `GABUNG` button style**: outlined blue (`#3ea6ff` dark / `#065fd4` light) with transparent background and `buttonRadius` (`2px`) instead of a solid white rectangle.
+
+### v3.4.4
+- **Pixel-accuracy fixes vs 2021 YouTube desktop specs**:
+  - Added `!important` to Home/grid video titles (`a.ytLockupMetadataViewModelTitle`, `.ytLockupMetadataViewModelTitle`) to match exact 2021 `14px` / `20px` line-height (was `16px` / `22px`).
+  - Added `html[dark]`, `html[dark] body`, `ytd-app`, and `ytd-page-manager` to the hardcoded `#181818` dark-mode canvas rule (eliminating `#0f0f0f` bleed).
+
+### v3.4.3
+- **Fixed condensed `YouTube Sans` font on Channel header titles**: forced classic 2021 `"Roboto", "Arial", sans-serif` (`2.4rem`, `font-weight: 400`, `line-height: 3rem`, `letter-spacing: normal`) on `yt-page-header-view-model` headings (`.dynamicTextViewModelH1`, `.ytDynamicTextViewModelH1`, `yt-dynamic-text-view-model h1`, `.ytPageHeaderViewModelHeadline h1 > span`) as well as metadata rows, description preview, and header buttons.
+
+### v3.4.2
+- **Fixed Playables shelf selector on Home**: matched `a[href^="/playables"]` (without trailing slash) to hide the 2026 YouTube Playables shelf alongside `[is-game-card-shelf]` and exclude it from `display: contents`, eliminating the crushed `83px` mini-game column and Row 2 gap on Home.
+
+### v3.4.1
+- **Fixed Home grid Playables shelf unwrapping**: excluded Playables / mini-game / slim-media shelves (`a[href^="/playables/"]`, `ytd-mini-game-card-view-model`, `[is-playable]`, `[is-slim-media]`, `[is-game-card-shelf]`) from the `display: contents` rule on `ytd-rich-section-renderer` so they no longer collapse into narrow `83px` columns inside the main 4-column video grid.
+- **Verified with dedicated foreground CDP tab (`cdp-better-test.js`)**: Home (`4` videos/row, `Mix` card, logos & thumbnails decoded in `2.9s`), Channel (`@YouTube/videos`, `160px` natural / `80×80` displayed circular avatar, `#c00` `SUBSCRIBE`, 4-per-row grid in `1.7s`), and Subscriptions (decoded thumbnails in `2.8s`).
+
+### v3.4.0
+- **Removed Delhi visual chrome site-wide**:
+  - Extended `yt-light-shape` / `.contribYtLightShape*` rim-light gradient & wash stripping globally across Watch, Masthead (`+ BUAT`), Share/Save modals, Home, Channel, and Search pages (verified `0` active `::before` rim-light gradients on every page).
+  - Stripped remaining rounded pill radii (`border-radius: 0`) from `#movie_player.ytp-delhi-modern` `.ytp-play-button`, `.ytp-time-wrapper-delhi`, `.ytp-chapter-title`, `.ytp-right-controls`, and `.ytp-button::before`/`::after` pseudo-elements.
+  - Restyled dark-mode creator comment badges (`ytd-author-comment-badge-renderer[creator]`) to classic 2021 `#888` gray background with `#fff` text/icon.
+
+### v3.3.0
+- **Matched real 2020–mid-2021 YouTube watch action bar & comment behavior**:
+  - Removed all 2026 glossy pill/box borders (`<yt-light-shape>`, `.contribYtLightShapeStaticRimLight*` `::before` linear-gradient rim, `.contribYtLightShapeStaticWashLight*`, `.ytSpecTouchFeedbackShape*`, and button `::before`/`::after` dividers) without hiding the wrapped `<button>` elements. Added subtle 2021 hover background (`rgba(255,255,255,0.08)` dark / `rgba(0,0,0,0.05)` light).
+  - Fixed the clipped left cuff on the Watch `Like` thumbs-up by splitting the SVG mask into two explicit `<path>` elements (`M1 21h4V9H1v12z` + hand), using `mask-size: 20px 20px`, `flex: 0 0 24px`, and `overflow: visible` on `yt-smartimation` and button containers.
+  - Added explicit `@css` rules for all 2026 Delhi `#actions` icons in uniform `#909090`: solid `Share` curved arrow, `Save` playlist-plus (replacing bookmark), solid `Download` tray arrow, `Ask` sparkle, horizontal 3-dots (`...`), and solid `Dislike`.
+  - Defaulted `likeDislike` to `'Navy-Blue'` (`#3ea6ff` dark / `#065fd4` light — true 2021 YouTube active color for BOTH icon and count on Watch & Comments). Also fixed `'None'` mode so liked Watch/Comment icons and counts always show a clear active color (`#fff` dark / `#030303` light) instead of staying stuck at `#909090`.
+  - Ensured Comment `Like` & `Dislike` inactive `#909090` rules use `:not([aria-pressed="true"])` so active `#3ea6ff` / `#065fd4` / `Classic` / `None` colors always win.
+
+### v3.2.0
+- **Fixed Watch `Like` & `Dislike` buttons**: replaced the 2026 Lottie `like-button-view-model` animation with a classic 2021 solid thumbs-up SVG mask that respects `likeDislike` (`Navy-Blue` / `Classic` / `None`) and pressed state; added an explicit rule for the 2026 Delhi `dislike-button-view-model` icon; colored unpressed Watch action counts `#909090` and excluded `[aria-pressed="true"]` from forced gray text.
+- **Removed remaining Watch `#actions` pill/wash overlays**: cleared and hid `.contribYtLightShapeStaticWashLight`, `.contribYtLightShapeStaticWashLightTonal`, `.ytSpecTouchFeedbackShapeFill`, and `.ytSpecTouchFeedbackShapeStroke` inside `#actions` with `border: none`, `box-shadow: none`, and `border-radius: 0`.
+- **Fixed Comment `Like` & `Dislike` icon clipping (CRITICAL)**: scaled replaced `24×24` classic thumbs-up/down paths by `transform: scale(0.75); transform-origin: 0 0;` inside `18×18` `viewBox` comment SVGs, added `stroke:` alongside `fill:` for `likeDislike` colors, updated comment liked vote count color with `!important` + `likeDislike`, and updated Reply `<button>` and Pin selectors for `ytd-comment-view-model`.
+- **Fixed `oldIcons` Stylus selector bug that truncated the tail of the stylesheet (CRITICAL)**: changed `changeColor` / `changePath` / `changePathColor` to `s('"%s"', replaceStr(unquote(...)))` so quoted attribute values keep valid single-line CSS syntax instead of splitting across lines on commas; added the 2026 Delhi horizontal 3-dots path and removed 3 no-op icon mappings (News, Restricted Mode, Caption).
+- **Light-mode & player hover polish**: scoped `oldWatchpage` `#above-the-fold` divider and secondary text colors to `html[dark]` / `html:not([dark])`, and added `.ytp-progress-bar` to `.ytp-delhi-modern .ytp-progress-bar-container:hover` so the bar expands from `3px` to `5px`.
+
+### v3.1.2
+- Defaulted `videoPerRow` to `4`, `shortsPerRow` to `7`, and `oldIcons` to `1`.
+- Rebuilt true 2021–2022 `#above-the-fold.ytd-watch-metadata` grid row order, solid `#c00` `SUBSCRIBE` buttons (including Channel pages), aligned `80×80px` Channel header avatars, Mix card thumbnails (`.ytCollectionsStackCollectionStack1/.ytCollectionsStackCollectionStack2`), hardcoded 2021–2022 dark palette, and flat `.ytp-delhi-modern` player chrome (`40px` height, `border-radius: 0`, `#f00` bar & scrubber dot).
+
+### v3.0.0
+Updated AdashimaaTube, standalone feature userstyles (`v2.0.0`), and companion userscripts (`v1.1.0`) for current (December 2026) YouTube DOM and Delhi icons (also resolves the earlier `v2.4.6` / `v2.4.7` header version mismatch):
+
+- **Main style (`AdashimaaTube.user.css` `v3.0.0`)**:
+  - Added support for `yt-lockup-view-model`, `grid-shelf-view-model`, `ytm-shorts-lockup-view-model(-v2)`, `yt-searchbox`, `yt-page-header-view-model`, `ytd-tabbed-page-header`, `yt-tab-group-shape`, `chip-bar-view-model`, `reel-action-bar-view-model`, and camelCase `.ytSpecButtonShapeNext*` classes (preserving legacy selectors for mixed views such as hashtag pages and search video rows).
+  - Rebuilt `oldWatchpage` on active `ytd-watch-metadata` (stopped unhiding legacy `#info-contents`/`#meta-contents`) and kept compatibility with the `.ytp-delhi-modern` video player.
+  - Set `--ytd-rich-grid-item-min-width: 0px` so custom videos-per-row works on 1440px viewports; updated `descriptionExpanded` to unclip `#snippet` instead of hiding it; removed `[cinematics-enabled]` gate from `hideRightSideVideos`; wrapped `path[d^="..."]` selectors inside `@css` blocks to fix Stylus 0.64.0 compilation.
+  - Added verified 2026 Delhi SVG icon paths (Home, Shorts, Subscriptions, Hamburger, Search, Share, Download, Save, Like, Dislike, Verified Checkmark) and removed bogus X-close path from `thanksBtn`.
+  - Fixed header `@supports` outdated Firefox message and dead `source.unsplash.com` URL, trailing/missing commas, `align-item:` typo, deprecated `display: box;`, broken subscriptions string interpolation, and channel search `@-moz-document` regex (`/@handle`, `/channel/`, `/c/`, `/user/`).
+- **Standalone feature styles (`userstyles/features/*` `v2.0.0`)**:
+  - Synced 19 feature styles with 2026 ViewModel/searchbox/button/Delhi SVG selectors (`old icons.user.css` also fixed missing comma, Download target path, and guarded empty keys).
+  - Fixed `@name Anti-Shorts`, `t=transparent;` interpolation leaks, missing `@var range buttonRadius` in `red-subscribe-button.user.css`, relative `href^="/"` guard in `revert-url.user.css`, and broken `@updateURL` in `userstyles/AdashimaaTube Legacy.user.css`.
+- **Companion userscripts (`userscripts/*` `v1.1.0`)**:
+  - `revert-ui-changes.user.js`: labeled existing `EXPERIMENT_FLAGS` as legacy/unverified and replaced the unbounded `MutationObserver` with startup apply + disconnect on success/load/15s timeout + `yt-page-data-updated` listener.
+  - `fix-live-view-count.user.js`: fixed broken `@updateURL` (and added `@downloadURL`), added null guards and duplicate-text check, disconnected stale observers on `yt-navigate-finish`, and handled initial `/watch` loads.
+- **Docs (`README.md`, `CHANGELOG.md`)**:
+  - Fixed `Youtube-Old-Layout` repo links and `sytle=` typo, removed outdated Firefox `layout.css.has-selector.enabled` instructions, and documented signed-in-only verification gaps.
+
 ### v1.0.1 (revert-ui-changes.user.js)
 - Fixed: Full screen icon are overlapping with other elements [#183][183]
 
